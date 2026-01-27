@@ -1,0 +1,32 @@
+@model WebApplication3.Models.TinTuc
+
+@{
+    ViewBag.Title = "Chi Tiết Tin Tức";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">@Model.TieuDe</h6>
+        <div>
+            <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning btn-sm">Chỉnh Sửa</a>
+            <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">Quay Lại</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12 mb-4">
+               @if (!string.IsNullOrEmpty(Model.HinhAnh))
+               {
+                   <img src="@Model.HinhAnh" class="img-fluid rounded w-100 mb-3" style="max-height: 400px; object-fit: cover;" />
+               }
+               <div class="text-muted small mb-3">Ngày đăng: @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</div>
+               <div class="font-weight-bold mb-3 lead">@Model.TomTat</div>
+               <hr />
+               <div class="content">
+                   @Html.Raw(Model.NoiDung)
+               </div>
+            </div>
+        </div>
+    </div>
+</div>

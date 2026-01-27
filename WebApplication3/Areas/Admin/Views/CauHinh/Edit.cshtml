@@ -1,0 +1,110 @@
+@model WebApplication3.Models.CauHinh
+
+@{
+    ViewBag.Title = "Cấu Hình Hệ Thống";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Cấu Hình Website</h1>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success border-left-success shadow-sm">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Thông Tin Chung</h6>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Edit", "CauHinh", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model => model.Id)
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên Website</label>
+                        @Html.EditorFor(model => model.TenWebsite, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                             <label class="form-label fw-bold">Hotline</label>
+                            @Html.EditorFor(model => model.SoDienThoai, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                         <div class="col-md-6 mb-3">
+                             <label class="form-label fw-bold">Email</label>
+                            @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                         <label class="form-label fw-bold">Địa Chỉ</label>
+                        @Html.EditorFor(model => model.DiaChi, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    
+                    <hr>
+                    <h6 class="text-primary font-weight-bold mb-3">Thông Tin Chuyển Khoản (QR)</h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Tên Ngân Hàng</label>
+                            @Html.EditorFor(model => model.NganHang, new { htmlAttributes = new { @class = "form-control", placeholder = "Ví dụ: MB Bank, Vietcombank" } })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Số Tài Khoản</label>
+                            @Html.EditorFor(model => model.SoTaiKhoan, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Chủ Tài Khoản</label>
+                            @Html.EditorFor(model => model.ChuTaiKhoan, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Nội Dung Chuyển Khoản</label>
+                            @Html.EditorFor(model => model.NoiDungChuyenKhoan, new { htmlAttributes = new { @class = "form-control", placeholder = "Ví dụ: THANHTOAN + [Mã Đơn]" } })
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-bold">Ảnh QR Code</label>
+                            <input type="file" name="qrImage" class="form-control" accept="image/*" />
+                            @if (!string.IsNullOrEmpty(Model.AnhQrCode))
+                            {
+                                <div class="mt-2">
+                                    <p class="small text-muted">QR Hiện Tại:</p>
+                                    <img src="@Model.AnhQrCode" class="img-thumbnail" style="max-height: 150px">
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6 class="text-primary font-weight-bold mb-3">Mạng Xã Hội</h6>
+                    
+                    <div class="row">
+                         <div class="col-md-4 mb-3">
+                            <label class="form-label small"><i class="fab fa-facebook text-primary me-1"></i>Facebook URL</label>
+                            @Html.EditorFor(model => model.Facebook, new { htmlAttributes = new { @class = "form-control form-control-sm" } })
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label small"><i class="fas fa-comment text-info me-1"></i>Zalo URL</label>
+                            @Html.EditorFor(model => model.Zalo, new { htmlAttributes = new { @class = "form-control form-control-sm" } })
+                        </div>
+                         <div class="col-md-4 mb-3">
+                            <label class="form-label small"><i class="fab fa-youtube text-danger me-1"></i>Youtube URL</label>
+                            @Html.EditorFor(model => model.Youtube, new { htmlAttributes = new { @class = "form-control form-control-sm" } })
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-3">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-2"></i>Lưu Cấu Hình</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

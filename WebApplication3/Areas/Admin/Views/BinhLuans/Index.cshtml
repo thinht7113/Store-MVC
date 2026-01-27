@@ -1,0 +1,31 @@
+@model IEnumerable<WebApplication3.Models.BinhLuan>
+@{ ViewBag.Title = "Đánh Giá Sản Phẩm"; Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; }
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3"> <h6 class="m-0 font-weight-bold text-primary">Quản Lý Bình Luận</h6> </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <thead><tr><th>KH</th><th>Sản Phẩm</th><th>Nội Dung</th><th>Sao</th><th>TT</th><th>Thao Tác</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model) {
+                <tr>
+                    <td>@(item.NguoiDung != null ? item.NguoiDung.HoTen : "Ẩn danh")</td>
+                    <td>@(item.SanPham != null ? item.SanPham.TenSanPham : "Deleted")</td>
+                    <td>@item.NoiDung</td>
+                    <td><span class="text-warning">@item.SoSao <i class="fas fa-star"></i></span></td>
+                    <td>
+                        @if(item.DaDuyet) { <span class="badge bg-success">Đã duyệt</span> } 
+                        else { <span class="badge bg-warning text-dark">Chờ duyệt</span> }
+                    </td>
+                    <td>
+                        <a href="@Url.Action("Approve", new { id=item.Id })" class="btn btn-sm @(item.DaDuyet ? "btn-secondary" : "btn-success")">
+                            @(item.DaDuyet ? "Ẩn" : "Duyệt")
+                        </a>
+                        <a href="@Url.Action("Delete", new { id=item.Id })" class="btn btn-danger btn-sm" onclick="return confirm('Xóa?')">Xóa</a>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

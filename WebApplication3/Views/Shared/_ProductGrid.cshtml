@@ -1,0 +1,59 @@
+@model IEnumerable<WebApplication3.Models.SanPham>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var item in Model)
+    {
+         <div onclick="window.location.href='@Url.Action("Details", "Products", new { id = item.Id })'" class="bg-white/90 backdrop-blur-sm rounded-md border border-white/50 hover:border-primary hover:shadow-[0_4px_20px_rgba(0,0,0,0.15)] transition-all duration-200 group overflow-hidden flex flex-col h-full cursor-pointer relative">
+            <div class="relative aspect-square overflow-hidden p-5">
+                <img src="@(string.IsNullOrEmpty(item.AnhDaiDien) ? "/Content/no-image.png" : item.AnhDaiDien)" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="@item.TenSanPham">
+                @if(item.GiaKhuyenMai.HasValue || item.GiaFlashSale.HasValue) 
+                {
+                    <div class="absolute top-0 right-0 bg-yellow-300 text-red-600 text-xs font-bold px-1.5 py-0.5">
+                        Giảm @((int)((1 - (item.GiaFlashSale ?? item.GiaKhuyenMai ?? item.Gia)/item.Gia)*100))%
+                    </div>
+                }
+                <div class="absolute bottom-0 left-0 w-full z-20" onclick="event.stopPropagation()">
+                    <button onclick="addToCart(@item.Id, 1)" class="block w-full bg-primary text-white text-center py-2 text-sm font-bold translate-y-full group-hover:translate-y-0 transition-transform duration-200">
+                        Thêm vào giỏ
+                    </button>
+                    <!-- Note: Cannot use 'a' tag here because we are inside a div that acts like a link. Using button for AJAX is better. -->
+                </div>
+                <!-- Quick View Trigger -->
+                <button onclick="event.stopPropagation(); openQuickView(@item.Id)" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-gray-800 shadow-lg opacity-0 group-hover:opacity-100 hover:bg-[#d70018] hover:text-white transition-all duration-300 z-10" title="Xem nhanh">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            
+            <div class="p-2.5 flex flex-col flex-1" style="">
+                <h3 class="line-clamp-2 text-xs md:text-sm text-gray-800 mb-2 min-h-[40px] leading-5 text-left group-hover:text-primary transition-colors">@item.TenSanPham</h3>
+                
+                <div class="mt-auto">
+                    <div class="flex items-center gap-1 mb-1 relative flex-wrap">
+                        @if(item.GiaKhuyenMai.HasValue || item.GiaFlashSale.HasValue) {
+                                <span class="text-xs text-gray-400 line-through">@string.Format("{0:N0}", item.Gia/1000)k</span>
+                        }
+                        <span class="text-base text-primary font-bold">
+                            <span class="text-xs underline align-top">đ</span>@string.Format("{0:N0}", (item.GiaFlashSale ?? item.GiaKhuyenMai ?? item.Gia))
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-gray-500">
+                        <span class="flex items-center gap-0.5 text-yellow-400">
+                            <i class="fas fa-star"></i> 5
+                        </span>
+                        <span>Đã bán @((item.ChiTietDonHangs != null && item.ChiTietDonHangs.Any()) ? item.ChiTietDonHangs.Sum(x => x.SoLuong) : 0)</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-1 flex gap-1">
+                        <span class="border border-red-500 text-red-500 px-1 rounded-[2px]">Rẻ vô địch</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else 
+{
+    <div class="col-span-full text-center py-8 text-gray-400">
+        Không có sản phẩm nào.
+    </div>
+}

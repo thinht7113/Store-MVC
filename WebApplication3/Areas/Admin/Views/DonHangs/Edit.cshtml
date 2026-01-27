@@ -1,0 +1,66 @@
+@model WebApplication3.Models.DonHang
+
+@{
+    ViewBag.Title = "Cập Nhật Đơn Hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Cập Nhật Đơn Hàng #@Model.Id</h1>
+</div>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-dashboard p-4">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.Id)
+                @Html.HiddenFor(model => model.NguoiDungId)
+                @Html.HiddenFor(model => model.NgayDat)
+                @Html.HiddenFor(model => model.TongTien)
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.TrangThai, "Trạng Thái Đơn Hàng", htmlAttributes: new { @class = "form-label" })
+                    <select class="form-select" id="TrangThai" name="TrangThai">
+                        <option value="0" @(Model.TrangThai == 0 ? "selected" : "")>Chờ xác nhận</option>
+                        <option value="1" @(Model.TrangThai == 1 ? "selected" : "")>Đã xác nhận</option>
+                        <option value="2" @(Model.TrangThai == 2 ? "selected" : "")>Đang giao hàng</option>
+                        <option value="3" @(Model.TrangThai == 3 ? "selected" : "")>Hoàn thành</option>
+                        <option value="4" @(Model.TrangThai == 4 ? "selected" : "")>Đã hủy</option>
+                    </select>
+                    @Html.ValidationMessageFor(model => model.TrangThai, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.DiaChiGiaoHang, htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.DiaChiGiaoHang, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.DiaChiGiaoHang, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.SoDienThoai, htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.SoDienThoai, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.SoDienThoai, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.GhiChu, htmlAttributes: new { @class = "form-label" })
+                    @Html.TextAreaFor(model => model.GhiChu, new { @class = "form-control", rows = "3" })
+                    @Html.ValidationMessageFor(model => model.GhiChu, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i> Lưu Thay Đổi
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Quay Lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

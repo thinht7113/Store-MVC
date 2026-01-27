@@ -1,0 +1,83 @@
+@model IEnumerable<WebApplication3.Models.SanPham>
+
+@{
+    ViewBag.Title = "Báo Cáo Tồn Kho";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Báo Cáo Tồn Kho</h1>
+</div>
+
+<div class="row">
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Tổng Giá Trị (Giá Gốc)</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0}", ViewBag.TotalCostValue) ₫</div>
+                        <small class="text-muted">Dựa trên giá nhập/gốc</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-warehouse fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Tổng Giá Trị (Giá Bán)</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0}", ViewBag.TotalRetailValue) ₫</div>
+                         <small class="text-muted">Dựa trên giá bán lẻ</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-tags fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-danger text-white">
+        <h6 class="m-0 font-weight-bold"><i class="fas fa-exclamation-triangle me-2"></i>Cảnh Báo Sắp Hết Hàng (Dưới 10)</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Sản Phẩm</th>
+                        <th>Danh Mục</th>
+                        <th>Tồn Kho</th>
+                        <th>Giá Bán</th>
+                        <th>Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@item.TenSanPham</td>
+                            <td>@item.DanhMuc.TenDanhMuc</td>
+                            <td class="text-danger fw-bold">@item.SoLuong</td>
+                            <td>@string.Format("{0:N0}", item.Gia)</td>
+                            <td>
+                                <a href="@Url.Action("Create", "PhieuNhaps")" class="btn btn-primary btn-sm">Nhập Hàng Ngay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

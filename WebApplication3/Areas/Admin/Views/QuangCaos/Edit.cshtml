@@ -1,0 +1,65 @@
+@model WebApplication3.Models.QuangCao
+
+@{
+    ViewBag.Title = "Chỉnh Sửa Quảng Cáo";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Cập Nhật Banner: @Model.TieuDe</h6>
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.Id)
+
+            <div class="row">
+                <div class="col-md-8">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.TieuDe, htmlAttributes: new { @class = "form-label" })
+                        @Html.EditorFor(model => model.TieuDe, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.TieuDe, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.HinhAnh, htmlAttributes: new { @class = "form-label" })
+                        @Html.EditorFor(model => model.HinhAnh, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.HinhAnh, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.NoiDung, htmlAttributes: new { @class = "form-label" })
+                        @Html.TextAreaFor(model => model.NoiDung, new { @class = "form-control", rows = "3" })
+                        @Html.ValidationMessageFor(model => model.NoiDung, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.LienKet, htmlAttributes: new { @class = "form-label" })
+                        @Html.EditorFor(model => model.LienKet, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.LienKet, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.ThuTu, htmlAttributes: new { @class = "form-label" })
+                        @Html.EditorFor(model => model.ThuTu, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.ThuTu, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        @Html.EditorFor(model => model.HienThi, new { htmlAttributes = new { @class = "form-check-input" } })
+                        @Html.LabelFor(model => model.HienThi, htmlAttributes: new { @class = "form-check-label" })
+                        @Html.ValidationMessageFor(model => model.HienThi, "", new { @class = "text-danger" })
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save me-2"></i>Lưu Lại</button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary w-100 mt-2">Quay Lại</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

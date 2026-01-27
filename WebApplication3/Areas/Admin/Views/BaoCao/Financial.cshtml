@@ -1,0 +1,166 @@
+@{
+    ViewBag.Title = "Báo Cáo Tài Chính & Lợi Nhuận";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    decimal sales = ViewBag.SalesRevenue;
+    decimal otherIncome = ViewBag.OtherIncome;
+    decimal expenses = ViewBag.Expenses;
+    decimal netProfit = ViewBag.NetProfit;
+}
+
+<div class="page-heading">
+    <div class="page-title">
+        <div class="row">
+            <div class="col-12 col-md-6 order-md-1 order-last">
+                <h3>Báo Cáo Tài Chính & Lợi Nhuận</h3>
+                <p class="text-subtitle text-muted">Tổng hợp doanh thu bán hàng, thu chi và lợi nhuận thực tế.</p>
+            </div>
+            <div class="col-12 col-md-6 order-md-2 order-first">
+                <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Báo Cáo Tài Chính</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <section class="mb-4">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                     <div class="col-auto">
+                        <label for="fromDate" class="form-label fw-bold">Từ ngày</label>
+                        <input type="date" class="form-control" name="fromDate" value="@ViewBag.FromDate">
+                    </div>
+                    <div class="col-auto">
+                        <label for="toDate" class="form-label fw-bold">Đến ngày</label>
+                        <input type="date" class="form-control" name="toDate" value="@ViewBag.ToDate">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-2"></i>Lọc Dữ Liệu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Stats -->
+    <section class="row">
+        <!-- Sales Revenue -->
+        <div class="col-12 col-lg-3 col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body px-3 py-4-5">
+                    <div class="row">
+                        <div class="col-3">
+                            <i class="fas fa-shopping-cart fa-2x opacity-50"></i>
+                        </div>
+                        <div class="col-9 text-end">
+                            <h6 class="text-white-50 font-semibold">Doanh Thu Bán Hàng</h6>
+                            <h4 class="font-extrabold mb-0 text-white">@sales.ToString("N0") đ</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other Income -->
+        <div class="col-12 col-lg-3 col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body px-3 py-4-5">
+                    <div class="row">
+                        <div class="col-3">
+                            <i class="fas fa-hand-holding-usd fa-2x opacity-50"></i>
+                        </div>
+                        <div class="col-9 text-end">
+                            <h6 class="text-white-50 font-semibold">Thu Nhập Khác</h6>
+                            <h4 class="font-extrabold mb-0 text-white">@otherIncome.ToString("N0") đ</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <!-- Expenses -->
+        <div class="col-12 col-lg-3 col-md-6">
+            <div class="card bg-danger text-white">
+                <div class="card-body px-3 py-4-5">
+                    <div class="row">
+                        <div class="col-3">
+                            <i class="fas fa-file-invoice-dollar fa-2x opacity-50"></i>
+                        </div>
+                        <div class="col-9 text-end">
+                            <h6 class="text-white-50 font-semibold">Chi Phí Vận Hành</h6>
+                            <h4 class="font-extrabold mb-0 text-white">@expenses.ToString("N0") đ</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <!-- Net Profit -->
+        <div class="col-12 col-lg-3 col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body px-3 py-4-5">
+                    <div class="row">
+                        <div class="col-3">
+                            <i class="fas fa-wallet fa-2x opacity-50"></i>
+                        </div>
+                        <div class="col-9 text-end">
+                            <h6 class="text-white-50 font-semibold">Lợi Nhuận Thực Tế</h6>
+                            <h4 class="font-extrabold mb-0 text-white">@netProfit.ToString("N0") đ</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Equation -->
+    <section class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Chi Tiết Tính Toán Lợi Nhuận</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Khoản Mục</th>
+                                    <th class="text-end">Số Tiền</th>
+                                    <th>Ghi Chú</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold text-primary">(+) Doanh Thu Bán Hàng</td>
+                                    <td class="text-end fw-bold">@sales.ToString("N0") đ</td>
+                                    <td>Tổng tiền từ các đơn hàng đã giao thành công (Trạng thái: Hoàn thành).</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-success">(+) Thu Nhập Khác</td>
+                                    <td class="text-end fw-bold">@otherIncome.ToString("N0") đ</td>
+                                    <td>Tổng các Phiếu Thu được tạo thủ công (Ví dụ: Bán phế liệu, Tiền thưởng...).</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-danger">(-) Chi Phí Vận Hành</td>
+                                    <td class="text-end fw-bold">@expenses.ToString("N0") đ</td>
+                                    <td>Tổng các Phiếu Chi được tạo thủ công (Ví dụ: Tiền điện, nước, lương nhân viên...).</td>
+                                </tr>
+                                <tr class="table-info">
+                                    <td class="fw-bold text-uppercase">(=) Lợi Nhuận Thực Tế</td>
+                                    <td class="text-end fw-bold fs-5">@netProfit.ToString("N0") đ</td>
+                                    <td>Số tiền thực nhận sau khi trừ chi phí.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

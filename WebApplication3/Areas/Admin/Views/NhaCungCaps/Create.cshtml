@@ -1,0 +1,49 @@
+@model WebApplication3.Models.NhaCungCap
+
+@{
+    ViewBag.Title = "Thêm Nhà Cung Cấp";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Thông Tin Nhà Cung Cấp</h6>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm()) 
+                {
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.TenNhaCungCap, new { @class = "form-label fw-bold" })
+                        @Html.EditorFor(model => model.TenNhaCungCap, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.TenNhaCungCap, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(model => model.SoDienThoai, new { @class = "form-label fw-bold" })
+                            @Html.EditorFor(model => model.SoDienThoai, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(model => model.Email, new { @class = "form-label fw-bold" })
+                            @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.DiaChi, new { @class = "form-label fw-bold" })
+                        @Html.TextAreaFor(model => model.DiaChi, new { @class = "form-control", rows = 3 })
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Lưu Lại</button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Hủy</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

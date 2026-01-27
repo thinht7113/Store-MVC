@@ -1,0 +1,203 @@
+@model WebApplication3.Models.SanPham
+
+@{
+    ViewBag.Title = "Thêm Mới Sản Phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+@using (Html.BeginForm()) 
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="row">
+        <!-- Main Info -->
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông Tin Cơ Bản</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.TenSanPham, new { @class = "form-label fw-bold" })
+                        @Html.EditorFor(model => model.TenSanPham, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập tên sản phẩm..." } })
+                        @Html.ValidationMessageFor(model => model.TenSanPham, "", new { @class = "text-danger" })
+                    </div>
+                    
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.AnhDaiDien, new { @class = "form-label fw-bold" })
+                        <div class="input-group">
+                            @Html.EditorFor(model => model.AnhDaiDien, new { htmlAttributes = new { @class = "form-control", id = "txtImage" } })
+                            <button class="btn btn-outline-secondary" type="button" id="btnBrowse">Chọn Ảnh</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.MoTaNgan, new { @class = "form-label fw-bold" })
+                        @Html.TextAreaFor(model => model.MoTaNgan, new { @class = "form-control", rows = 3 })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.MoTaChiTiet, new { @class = "form-label fw-bold" })
+                        @Html.TextAreaFor(model => model.MoTaChiTiet, new { @class = "form-control", id = "txtContent", rows = 10 })
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEO & Meta -->
+            <div class="card shadow mb-4">
+                 <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">SEO & Hiển Thị</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                         @Html.LabelFor(model => model.BiDanh, new { @class = "form-label fw-bold" })
+                         @Html.EditorFor(model => model.BiDanh, new { htmlAttributes = new { @class = "form-control" } })
+                         <div class="form-text">Để trống sẽ tự động tạo từ tên sản phẩm.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Settings -->
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Phân Loại & Giá</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.DanhMucId, "Danh Mục", new { @class = "form-label fw-bold" })
+                        @Html.DropDownList("DanhMucId", null, htmlAttributes: new { @class = "form-select" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.SoLuong, new { @class = "form-label fw-bold" })
+                        @Html.EditorFor(model => model.SoLuong, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                    </div>
+
+                    <div class="mb-3">
+                         @Html.LabelFor(model => model.Gia, new { @class = "form-label fw-bold" })
+                         <div class="input-group">
+                            @Html.EditorFor(model => model.Gia, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                            <span class="input-group-text">VNĐ</span>
+                         </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                         @Html.LabelFor(model => model.GiaKhuyenMai, new { @class = "form-label fw-bold" })
+                         <div class="input-group">
+                            @Html.EditorFor(model => model.GiaKhuyenMai, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                            <span class="input-group-text">VNĐ</span>
+                         </div>
+                    </div>
+
+                    <div class="mb-3">
+                         @Html.LabelFor(model => model.GiaGoc, new { @class = "form-label fw-bold" })
+                         <div class="input-group">
+                            @Html.EditorFor(model => model.GiaGoc, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                            <span class="input-group-text">VNĐ</span>
+                         </div>
+                    </div>
+                     
+
+                </div>
+            </div>
+
+            <!-- Flash Sale -->
+
+
+            <!-- Attributes -->
+            <div class="card shadow mb-4">
+                 <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thuộc Tính</h6>
+                </div>
+                <div class="card-body">
+                     <div class="form-check mb-2">
+                        @Html.EditorFor(model => model.TrangThai, new { htmlAttributes = new { @class = "form-check-input" } })
+                        @Html.LabelFor(model => model.TrangThai, new { @class = "form-check-label" })
+                    </div>
+                    <div class="form-check mb-2">
+                        @Html.EditorFor(model => model.NoiBat, new { htmlAttributes = new { @class = "form-check-input" } })
+                        @Html.LabelFor(model => model.NoiBat, new { @class = "form-check-label" })
+                    </div>
+                    <div class="form-check mb-2">
+                        @Html.EditorFor(model => model.Moi, new { htmlAttributes = new { @class = "form-check-input" } })
+                        @Html.LabelFor(model => model.Moi, new { @class = "form-check-label" })
+                    </div>
+                     <div class="form-check mb-2">
+                        @Html.EditorFor(model => model.BanChay, new { htmlAttributes = new { @class = "form-check-input" } })
+                        @Html.LabelFor(model => model.BanChay, new { @class = "form-check-label" })
+                    </div>
+                </div>
+            </div>
+            
+             <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-2"></i>Lưu Sản Phẩm</button>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/super-build/ckeditor.js"></script>
+    <script>
+        CKEDITOR.ClassicEditor.create(document.getElementById("txtContent"), {
+            toolbar: {
+                items: [
+                    'exportPDF','exportWord', '|',
+                    'findAndReplace', 'selectAll', '|',
+                    'heading', '|',
+                    'bold', 'italic', 'strikethrough', 'underline', 'code', 'subscript', 'superscript', 'removeFormat', '|',
+                    'bulletedList', 'numberedList', 'todoList', '|',
+                    'outdent', 'indent', '|',
+                    'undo', 'redo',
+                    '-',
+                    'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', 'highlight', '|',
+                    'alignment', '|',
+                    'link', 'insertImage', 'blockQuote', 'insertTable', 'mediaEmbed', 'codeBlock', 'htmlEmbed', '|',
+                    'specialCharacters', 'horizontalLine', 'pageBreak', '|',
+                    'textPartLanguage', '|',
+                    'sourceEditing'
+                ],
+                shouldNotGroupWhenFull: true
+            },
+            licenseKey: 'eyJhbGciOiJFUzI1NiJ9.eyJleHAiOjE3Njc2NTc1OTksImp0aSI6ImUxYmZkZTVlLTc5NTItNDAxNS05YzJjLWEzYmYxZjM3MDI3YSIsInVzYWdlRW5kcG9pbnQiOiJodHRwczovL3Byb3h5LWV2ZW50LmNrZWRpdG9yLmNvbSIsImRpc3RyaWJ1dGlvbkNoYW5uZWwiOlsiY2xvdWQiLCJkcnVwYWwiLCJzaCJdLCJ3aGl0ZUxhYmVsIjp0cnVlLCJsaWNlbnNlVHlwZSI6InRyaWFsIiwiZmVhdHVyZXMiOlsiKiJdLCJ2YyI6ImEwZjcxMjczIn0.aOnmgz6GiP7uaGqKd3zZmHf9AlodIw6zHpNgTUFjyjkXlf-bHRe3yTJCO7kljha7TcKY1NTBOfbl36hk_y4b2w',
+            removePlugins: [
+                'CKBox',
+                'CKFinder',
+                'EasyImage',
+                'RealTimeCollaborativeComments',
+                'RealTimeCollaborativeTrackChanges',
+                'RealTimeCollaborativeRevisionHistory',
+                'PresenceList',
+                'Comments',
+                'TrackChanges',
+                'TrackChangesData',
+                'RevisionHistory',
+                'Pagination',
+                'WProofreader',
+                'MathType',
+                'SlashCommand',
+                'Template',
+                'DocumentOutline',
+                'FormatPainter',
+                'TableOfContents',
+                'PasteFromOfficeEnhanced'
+            ]
+        })
+        .then( editor => {
+            window.editor = editor;
+        })
+        .catch( error => {
+            console.error( error );
+        });
+        // Placeholder for Browse Image Logic
+        document.getElementById('btnBrowse').addEventListener('click', function() {
+            var url = prompt('Nhập URL hình ảnh:', '');
+            if(url) {
+                document.getElementById('txtImage').value = url;
+            }
+        });
+    </script>
+}

@@ -1,0 +1,109 @@
+@{
+    string currentController = ViewContext.RouteData.Values["controller"].ToString();
+    string currentAction = ViewContext.RouteData.Values["action"].ToString();
+}
+
+<div id="sidebar" class="">
+    <div class="sidebar-logo">
+        <span>Hoàng Đức Thịnh</span>
+    </div>
+    
+    <div class="sidebar-menu mt-3">
+        <div class="menu-title">Dashboard</div>
+        <a href="@Url.Action("Index", "Home", new { area = "Admin" })" class="menu-item @(currentController == "Home" ? "active" : "")">
+            <i class="fas fa-home"></i>
+            <span>Tổng Quan</span>
+        </a>
+
+        <div class="menu-title">Kinh Doanh</div>
+        <a href="@Url.Action("Index", "DonHangs", new { area = "Admin" })" class="menu-item @(currentController == "DonHangs" ? "active" : "")">
+            <i class="fas fa-shopping-bag me-2"></i> Đơn Hàng
+        </a>
+        <a href="@Url.Action("Index", "BanHang", new { area = "Admin" })" class="menu-item @(currentController == "BanHang" ? "active" : "")">
+            <i class="fas fa-cash-register me-2"></i> Bán Tại Quầy (POS)
+        </a>
+        <a href="@Url.Action("Index", "NhaCungCaps", new { area = "Admin" })" class="menu-item @(currentController == "NhaCungCaps" ? "active" : "")">
+            <i class="fas fa-truck me-2"></i> Nhà Cung Cấp
+        </a>
+         <a href="@Url.Action("Index", "PhieuNhaps", new { area = "Admin" })" class="menu-item @(currentController == "PhieuNhaps" ? "active" : "")">
+            <i class="fas fa-file-import me-2"></i> Phiếu Nhập
+        </a>
+        <a href="@Url.Action("Index", "SanPhams", new { area = "Admin" })" class="menu-item @(currentController == "SanPhams" ? "active" : "")">
+            <i class="fas fa-box"></i>
+            <span>Sản Phẩm</span>
+        </a>
+        <a href="@Url.Action("Index", "AnhSanPhams", new { area = "Admin" })" class="menu-item @(currentController == "AnhSanPhams" ? "active" : "")">
+            <i class="fas fa-images"></i>
+            <span>Ảnh Sản Phẩm</span>
+        </a>
+        <a href="@Url.Action("Index", "DanhMucs", new { area = "Admin" })" class="menu-item @(currentController == "DanhMucs" ? "active" : "")">
+            <i class="fas fa-list"></i>
+            <span>Danh Mục</span>
+        </a>
+
+        <div class="menu-title">Tài Chính</div>
+        <a href="@Url.Action("Index", "PhieuThuChi", new { area = "Admin" })" class="menu-item @(currentController == "PhieuThuChi" ? "active" : "")">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span>Quản Lý Thu Chi</span>
+        </a>
+        <a href="@Url.Action("Financial", "BaoCao", new { area = "Admin" })" class="menu-item @(currentController == "BaoCao" && currentAction == "Financial" ? "active" : "")">
+            <i class="fas fa-chart-pie"></i>
+            <span>Báo Cáo Tài Chính</span>
+        </a>
+
+        <div class="menu-title">Báo Cáo</div>
+         <a href="@Url.Action("Index", "BaoCao", new { area = "Admin" })" class="menu-item @(currentController == "BaoCao" && currentAction == "Index" ? "active" : "")">
+            <i class="fas fa-chart-line me-2"></i> Doanh Thu
+        </a>
+         <a href="@Url.Action("Inventory", "BaoCao", new { area = "Admin" })" class="menu-item @(currentController == "BaoCao" && currentAction == "Inventory" ? "active" : "")">
+            <i class="fas fa-warehouse me-2"></i> Tồn Kho
+        </a>
+
+        <div class="menu-title">Marketing</div>
+        <a href="@Url.Action("Index", "MaGiamGias", new { area = "Admin" })" class="menu-item @(currentController == "MaGiamGias" ? "active" : "")">
+            <i class="fas fa-tag"></i>
+            <span>Mã Giảm Giá</span>
+        </a>
+        <a href="@Url.Action("Index", "FlashSaleSlots", new { area = "Admin" })" class="menu-item @(currentController == "FlashSaleSlots" ? "active" : "")">
+            <i class="fas fa-bolt text-warning"></i>
+            <span>Flash Sale Time Slots</span>
+        </a>
+        <a href="@Url.Action("Index", "QuangCaos", new { area = "Admin" })" class="menu-item @(currentController == "QuangCaos" ? "active" : "")">
+            <i class="fas fa-ad"></i>
+            <span>Quảng Cáo & Banner</span>
+        </a>
+        <a href="@Url.Action("Index", "Chat", new { area = "Admin" })" class="menu-item @(currentController == "Chat" ? "active" : "")">
+             <i class="fas fa-comments"></i>
+            <span>Hỗ Trợ Trực Tuyến</span>
+        </a>
+        <a href="@Url.Action("Index", "TinTucs", new { area = "Admin" })" class="menu-item @(currentController == "TinTucs" ? "active" : "")">
+             <i class="fas fa-newspaper"></i>
+            <span>Tin Tức</span>
+        </a>
+        <a href="@Url.Action("Index", "Newsletters", new { area = "Admin" })" class="menu-item @(currentController == "Newsletters" ? "active" : "")">
+             <i class="fas fa-envelope-open-text"></i>
+            <span>Email Đăng Ký</span>
+        </a>
+
+        <div class="menu-title">Quản Trị</div>
+        <a href="@Url.Action("Index", "NguoiDungs", new { area = "Admin" })" class="menu-item @(currentController == "NguoiDungs" ? "active" : "")">
+            <i class="fas fa-users"></i>
+            <span>Người Dùng</span>
+        </a>
+        <a href="@Url.Action("Index", "BinhLuans", new { area = "Admin" })" class="menu-item @(currentController == "BinhLuans" ? "active" : "")">
+            <i class="fas fa-comments"></i>
+            <span>Bình Luận</span>
+        </a>
+
+        <div class="menu-title">Hệ Thống</div>
+        <a href="@Url.Action("Index", "CauHinh", new { area = "Admin" })" class="menu-item @(currentController == "CauHinh" ? "active" : "")">
+             <i class="fas fa-cog"></i>
+            <span>Cấu Hình Website</span>
+        </a>
+        <a href="@Url.Action("Index", "Home", new { area = "" })" target="_blank" class="menu-item">
+            <i class="fas fa-external-link-alt"></i>
+            <span>Xem Website</span>
+        </a>
+    </div>
+</div>
+<div class="sidebar-overlay"></div>

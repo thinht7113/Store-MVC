@@ -1,0 +1,164 @@
+@model WebApplication3.Models.DonHang
+
+@{
+    ViewBag.Title = "Chi Tiết Đơn Hàng #" + Model.Id;
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    Func<decimal, string> FormatMoney = (amount) => amount.ToString("N0") + " ₫";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4 d-print-none">
+    <h1 class="h3 mb-0 text-gray-800">Chi Tiết Đơn Hàng #@Model.Id</h1>
+    <div>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary shadow-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+        <button onclick="window.print()" class="btn btn-primary shadow-sm"><i class="fas fa-print"></i> In Hóa Đơn</button>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Order Info -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header py-3 bg-primary text-white">
+                <h6 class="m-0 font-weight-bold"><i class="fas fa-info-circle me-2"></i>Thông Tin Khách Hàng</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="small text-muted text-uppercase mb-1">Khách Hàng</label>
+                    <div class="fw-bold text-dark h6">@(Model.NguoiDung != null ? Model.NguoiDung.HoTen : "Khách vãng lai")</div>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted text-uppercase mb-1">Điện Thoại</label>
+                    <div class="fw-bold text-dark">@Model.SoDienThoai</div>
+                </div>
+                 <div class="mb-3">
+                    <label class="small text-muted text-uppercase mb-1">Địa Chỉ Nhận Hàng</label>
+                    <div class="fw-bold text-dark">@Model.DiaChiGiaoHang</div>
+                </div>
+                 <div class="mb-3">
+                    <label class="small text-muted text-uppercase mb-1">Ngày Đặt Hàng</label>
+                    <div class="fw-bold text-dark">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                 <div class="mb-0">
+                    <label class="small text-muted text-uppercase mb-1">Ghi Chú</label>
+                    <div class="fst-italic text-muted">@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có" : Model.GhiChu)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Status & Actions -->
+    <div class="col-lg-8 mb-4 d-print-none">
+        <div class="card shadow h-100">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white">
+                <h6 class="m-0 font-weight-bold text-primary">Quy Trình Xử Lý</h6>
+                <div class="h5 mb-0">
+                    @switch (Model.TrangThai)
+                    {
+                        case 1: <span class="badge bg-warning text-dark">Chờ xác nhận</span>; break;
+                        case 2: <span class="badge bg-info text-white">Đã xác nhận</span>; break;
+                        case 3: <span class="badge bg-primary">Đang giao hàng</span>; break;
+                        case 4: <span class="badge bg-success">Hoàn thành</span>; break;
+                        case 5: <span class="badge bg-danger">Đã hủy</span>; break;
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Progress Stepper (Visual) -->
+                <div class="position-relative m-4">
+                    <div class="progress" style="height: 1px;">
+                        <div class="progress-bar" role="progressbar" style="width: @(Model.TrangThai*25)%;" aria-valuenow="@(Model.TrangThai*25)" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <button type="button" class="position-absolute top-0 start-0 translate-middle btn btn-sm btn-primary rounded-pill" style="width: 2rem; height:2rem;">1</button>
+                    <button type="button" class="position-absolute top-0 start-25 translate-middle btn btn-sm @(Model.TrangThai >= 2 ? "btn-primary" : "btn-secondary") rounded-pill" style="width: 2rem; height:2rem;">2</button>
+                    <button type="button" class="position-absolute top-0 start-50 translate-middle btn btn-sm @(Model.TrangThai >= 3 ? "btn-primary" : "btn-secondary") rounded-pill" style="width: 2rem; height:2rem;">3</button>
+                    <button type="button" class="position-absolute top-0 start-75 translate-middle btn btn-sm @(Model.TrangThai >= 4 ? "btn-success" : "btn-secondary") rounded-pill" style="width: 2rem; height:2rem;">4</button>
+                    <button type="button" class="position-absolute top-0 start-100 translate-middle btn btn-sm @(Model.TrangThai == 5 ? "btn-danger" : "btn-secondary") rounded-pill" style="width: 2rem; height:2rem;">Hủy</button>
+                </div>
+                <div class="d-flex justify-content-between px-2 mb-5 small">
+                    <span class="fw-bold">Đặt hàng</span>
+                    <span class="fw-bold">Xác nhận</span>
+                    <span class="fw-bold">Giao hàng</span>
+                    <span class="fw-bold">Hoàn thành</span>
+                    <span class="text-danger">Hủy</span>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="text-center border-top pt-3">
+                    @if (Model.TrangThai == 1)
+                    {
+                        <a href="@Url.Action("XacNhan", new { id = Model.Id })" class="btn btn-primary"><i class="fas fa-check me-2"></i>Xác Nhận Đơn</a>
+                        <a href="@Url.Action("Huy", new { id = Model.Id })" class="btn btn-outline-danger ms-2" onclick="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');"><i class="fas fa-times me-2"></i>Hủy Đơn</a>
+                    }
+                    else if (Model.TrangThai == 2)
+                    {
+                        <a href="@Url.Action("DangGiao", new { id = Model.Id })" class="btn btn-warning text-dark"><i class="fas fa-truck me-2"></i>Bắt Đầu Giao Hàng</a>
+                    }
+                    else if (Model.TrangThai == 3)
+                    {
+                         <a href="@Url.Action("HoanThanh", new { id = Model.Id })" class="btn btn-success"><i class="fas fa-flag-checkered me-2"></i>Hoàn Tất Đơn Hàng</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Items -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-light">
+        <h6 class="m-0 font-weight-bold text-primary">Danh Sách Sản Phẩm</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Sản Phẩm</th>
+                        <th class="text-center" width="100">Số Lượng</th>
+                        <th class="text-end" width="150">Đơn Giá</th>
+                        <th class="text-end" width="150">Thành Tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ChiTietDonHangs != null)
+                    {
+                        foreach (var item in Model.ChiTietDonHangs)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if(item.SanPham != null && !string.IsNullOrEmpty(item.SanPham.AnhDaiDien)) {
+                                            <img src="@item.SanPham.AnhDaiDien" alt="Img" style="width: 50px; height: 50px; object-fit: cover;" class="rounded border me-3">
+                                        } else {
+                                             <div class="rounded border bg-light d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;"><i class="fas fa-box text-muted"></i></div>
+                                        }
+                                        <div>
+                                            <div class="fw-bold text-primary">@item.SanPham.TenSanPham</div>
+                                             @if(item.SanPham.IsFlashSale) {
+                                                <span class="badge bg-danger">Flash Sale</span>
+                                             }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center align-middle">@item.SoLuong</td>
+                                <td class="text-end align-middle">@FormatMoney(item.DonGia)</td>
+                                <td class="text-end align-middle fw-bold">@FormatMoney(item.DonGia * item.SoLuong)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot class="bg-light">
+                    <tr>
+                        <td colspan="3" class="text-end text-uppercase text-muted small fw-bold pt-3">Tổng Tiền Hàng</td>
+                        <td class="text-end fw-bold pt-3">@FormatMoney(Model.TongTien)</td>
+                    </tr>
+                     <!-- Include Shipping or Discount rows here if available in Model -->
+                     <tr>
+                        <td colspan="3" class="text-end text-uppercase text-danger fw-bold h5 pt-3">TỔNG THANH TOÁN</td>
+                        <td class="text-end text-danger fw-bold h5 pt-3">@FormatMoney(Model.TongTien)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,157 @@
+@model WebApplication3.Models.DonHang
+@{
+    ViewBag.Title = "Cổng Thanh Toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var config = ViewBag.Config as WebApplication3.Models.CauHinh;
+    string method = ViewBag.Method;
+}
+
+<div class="bg-gray-50 min-h-screen py-12">
+    <div class="max-w-2xl mx-auto px-4">
+        
+        <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-primary/5 p-8 text-center border-b border-gray-100">
+                <div class="w-16 h-16 bg-white rounded-2xl shadow-sm mx-auto flex items-center justify-center mb-4">
+                    @if (method == "Momo")
+                    {
+                        <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" class="w-10">
+                    }
+                    else
+                    {
+                        <i class="fas fa-university text-3xl text-primary"></i>
+                    }
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Thanh Toán @(method == "Momo" ? "Qua Momo" : "Chuyển Khoản")</h2>
+                <p class="text-gray-500 mt-1">Vui lòng quét mã QR bên dưới để thanh toán</p>
+            </div>
+
+            <div class="p-8">
+                <!-- Amount -->
+                <div class="text-center mb-8">
+                    <p class="text-sm text-gray-500 uppercase tracking-wider font-bold mb-1">Tổng Số Tiền</p>
+                    <div class="text-4xl font-extrabold text-primary">@string.Format("{0:N0}", Model.TongTien) đ</div>
+                </div>
+
+                <!-- QR Code & Instructions -->
+                <div class="bg-white border-2 border-dashed border-gray-200 rounded-3xl p-6 text-center relative max-w-sm mx-auto">
+                     @{
+                         // VietQR Generator
+                         // Default to MB Bank if not specified, or try to map. 
+                         // For demo purposes, we assume the Config.NganHang is the Bank ID (e.g., MB, VCB, TCB) or we default to MB.
+                         string bankId = "MB"; // Default
+                         string accountNo = config?.SoTaiKhoan ?? "0000000000";
+                         string accountName = config?.ChuTaiKhoan ?? "ADMIN";
+                         string content = (config?.NoiDungChuyenKhoan ?? "THANHTOAN") + " " + Model.Id;
+                         
+                         // Clean config bank name to ID if possible (simple heuristic)
+                         if(config != null && !string.IsNullOrEmpty(config.NganHang))
+                         {
+                             // Very basic mapping, in real app use a lookup
+                             if(config.NganHang.ToUpper().Contains("MB")) { bankId = "MB"; }
+                             else if(config.NganHang.ToUpper().Contains("VIETCOMBANK")) { bankId = "VCB"; }
+                             else if(config.NganHang.ToUpper().Contains("TECHCOM")) { bankId = "TCB"; }
+                             else if(config.NganHang.ToUpper().Contains("ACB")) { bankId = "ACB"; }
+                             else if(config.NganHang.ToUpper().Contains("VP")) { bankId = "VPB"; }
+                             else if(config.NganHang.ToUpper().Contains("TP")) { bankId = "TPB"; }
+                             // else keep MB default or use the string if it's already an ID
+                         }
+
+                         string qrUrl = $"https://img.vietqr.io/image/{bankId}-{accountNo}-compact.png?amount={Model.TongTien}&addInfo={content}&accountName={accountName}";
+                     }
+
+                     <div class="relative group">
+                        <img src="@qrUrl" class="w-full h-auto rounded-lg mb-4 shadow-sm" alt="VietQR Code" id="qrImage">
+                        <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <a href="@qrUrl" target="_blank" class="bg-white/90 text-primary px-4 py-2 rounded-full font-bold shadow-lg text-sm hover:scale-105 transition-transform">
+                                <i class="fas fa-expand"></i> Phóng to
+                            </a>
+                        </div>
+                     </div>
+                     
+                     <div class="space-y-2 text-sm text-left bg-gray-50 p-4 rounded-xl">
+                         <div class="flex justify-between">
+                             <span class="text-gray-500">Ngân hàng:</span>
+                             <span class="font-bold text-gray-900">@bankId (@(config?.NganHang ?? "MB Bank"))</span>
+                         </div>
+                         <div class="flex justify-between">
+                             <span class="text-gray-500">Số tài khoản:</span>
+                             <div class="flex items-center gap-2">
+                                 <span class="font-bold text-gray-900" id="accountNum">@accountNo</span>
+                                 <button class="text-primary hover:text-blue-700" onclick="copyToClipboard('accountNum')"><i class="far fa-copy"></i></button>
+                             </div>
+                         </div>
+                         <div class="flex justify-between">
+                             <span class="text-gray-500">Chủ tài khoản:</span>
+                             <span class="font-bold text-gray-900 uppercase">@accountName</span>
+                         </div>
+                          <div class="flex justify-between">
+                             <span class="text-gray-500">Nội dung:</span>
+                             <div class="flex items-center gap-2">
+                                 <span class="font-bold text-red-600" id="contentTransfer">@content</span>
+                                 <button class="text-primary hover:text-blue-700" onclick="copyToClipboard('contentTransfer')"><i class="far fa-copy"></i></button>
+                             </div>
+                         </div>
+                     </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-8 space-y-3">
+                    @using (Html.BeginForm("ConfirmPayment", "Payment", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@Model.Id" />
+                        <button type="submit" class="w-full bg-primary hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/30 transition-all flex items-center justify-center gap-2 relative overflow-hidden group">
+                             <span class="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></span>
+                            <i class="fas fa-check-circle"></i> Xác Nhận Đã Chuyển Khoản
+                        </button>
+                    }
+                    <a href="@Url.Action("Index", "Home")" class="block text-center text-gray-500 hover:text-primary text-sm font-semibold">Để Sau, Thanh Toán Sau</a>
+                </div>
+            </div>
+        </div>
+        
+        <p class="text-center text-gray-400 text-xs mt-8">
+            <i class="fas fa-lock me-1"></i> Giao dịch được bảo mật và mã hóa an toàn.
+            <span class="block mt-1 text-[10px] text-gray-300">Powered by VietQR API</span>
+        </p>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard(elementId) {
+        var copyText = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(copyText).then(function() {
+            // Show toast or alert
+            const btn = document.querySelector(`button[onclick="copyToClipboard('${elementId}')"]`);
+            const icon = btn.querySelector('i');
+            const originalClass = icon.className;
+            
+            icon.className = "fas fa-check text-green-500";
+            setTimeout(() => {
+                icon.className = originalClass;
+            }, 2000);
+        });
+    }
+    
+    // Auto Polling Status
+    let pollInterval = setInterval(checkStatus, 3000); // Check every 3s
+    
+    function checkStatus() {
+        fetch('@Url.Action("CheckStatus", "Payment")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ orderId: @Model.Id })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                clearInterval(pollInterval);
+                window.location.href = '@Url.Action("OrderSuccess", "GioHang", new { id = Model.Id })';
+            }
+        })
+        .catch(err => console.error(err));
+    }
+</script>

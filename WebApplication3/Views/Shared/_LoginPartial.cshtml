@@ -1,0 +1,72 @@
+@using Microsoft.AspNet.Identity
+@if (Request.IsAuthenticated)
+{
+    using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm", @class = "" }))
+    {
+        @Html.AntiForgeryToken()
+        
+        <!-- User Dropdown (Click based) -->
+        <div class="relative z-50">
+            <button type="button" onclick="toggleUserDropdown(event)" class="flex items-center space-x-2 focus:outline-none" id="user-menu-button" aria-expanded="false" aria-haspopup="true">
+                <img src="https://ui-avatars.com/api/?name=@User.Identity.Name&background=2563eb&color=fff&size=32" class="w-8 h-8 rounded-full border border-gray-200 shadow-sm" alt="Avatar">
+                <span class="hidden lg:block text-sm font-semibold text-gray-700 hover:text-primary transition-colors">@User.Identity.GetUserName()</span>
+                <i class="fas fa-chevron-down text-xs text-gray-400 hover:text-primary transition-colors"></i>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl py-2 transition-all duration-200 transform origin-top-right z-50 border border-gray-100 ring-1 ring-black ring-opacity-5">
+                <div class="px-4 py-3 border-b border-gray-100 bg-gray-50/50">
+                    <p class="text-sm font-bold text-gray-900">@User.Identity.GetUserName()</p>
+                    <p class="text-xs text-gray-500">
+                        @(User.IsInRole("Admin") ? "Quản trị viên" : (User.IsInRole("Editor") ? "Biên tập viên" : "Thành viên"))
+                    </p>
+                </div>
+                
+                @if (User.IsInRole("Admin") || User.IsInRole("Editor"))
+                {
+                    <a href="@Url.Action("Index", "Home", new { area = "Admin" })" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                        <i class="fas fa-tachometer-alt mr-2 text-primary w-4"></i>Quản Trị
+                    </a>
+                    <div class="border-t border-gray-100 my-1"></div>
+                }
+
+                <a href="@Url.Action("DonHangCuaToi", "KhachHang")" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-green-600 transition-colors">
+                    <i class="fas fa-box mr-2 text-green-500 w-4"></i>Đơn hàng của tôi
+                </a>
+                <a href="@Url.Action("Index", "KhachHang")" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">
+                    <i class="fas fa-user-cog mr-2 text-blue-500 w-4"></i>Tài khoản
+                </a>
+
+                <div class="border-t border-gray-100 my-1"></div>
+                
+                <a href="javascript:document.getElementById('logoutForm').submit()" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2 w-4"></i>Đăng xuất
+                </a>
+            </div>
+        </div>
+        
+        <script>
+            function toggleUserDropdown(e) {
+                e.stopPropagation();
+                var menu = document.getElementById('user-dropdown-menu');
+                menu.classList.toggle('hidden');
+            }
+            
+            // Close when clicking outside
+            document.addEventListener('click', function(event) {
+                var menu = document.getElementById('user-dropdown-menu');
+                var button = document.getElementById('user-menu-button');
+                
+                if (!menu.classList.contains('hidden') && !menu.contains(event.target) && !button.contains(event.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        </script>
+    }
+}
+else
+{
+    <a href="@Url.Action("Login", "Account")" class="bg-primary text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg shadow-blue-500/30 hover:bg-blue-700 hover:scale-105 transition-all transform flex items-center gap-2">
+        <i class="fas fa-user"></i> <span>Đăng Nhập</span>
+    </a>
+}

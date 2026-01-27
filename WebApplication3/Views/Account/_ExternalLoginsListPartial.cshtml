@@ -1,0 +1,51 @@
+@model WebApplication3.Models.ExternalLoginListViewModel
+@using Microsoft.Owin.Security
+
+@{
+    var loginProviders = Context.GetOwinContext().Authentication.GetExternalAuthenticationTypes();
+}
+
+<div class="mt-6">
+    <div class="relative">
+        <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-300"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+            <span class="px-2 bg-white text-gray-500">Hoặc đăng nhập với</span>
+        </div>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-3">
+        @if (loginProviders.Count() == 0)
+        {
+            <div class="text-center text-sm text-gray-500">
+                <p>Chưa cấu hình dịch vụ đăng nhập ngoài.</p>
+            </div>
+        }
+        else
+        {
+            using (Html.BeginForm("ExternalLogin", "Account", new { ReturnUrl = Model.ReturnUrl }))
+            {
+                @Html.AntiForgeryToken()
+                foreach (AuthenticationDescription p in loginProviders)
+                {
+                    <button type="submit" class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-xl shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-all transform hover:-translate-y-0.5 active:scale-95" id="@p.AuthenticationType" name="provider" value="@p.AuthenticationType" title="Đăng nhập bằng tài khoản @p.Caption của bạn">
+                        @if (p.Caption.ToLower().Contains("google"))
+                        {
+                            <i class="fab fa-google text-red-500 text-lg mr-2"></i>
+                        }
+                        else if (p.Caption.ToLower().Contains("facebook"))
+                        {
+                            <i class="fab fa-facebook text-blue-600 text-lg mr-2"></i>
+                        }
+                        else
+                        {
+                            <i class="fas fa-sign-in-alt text-gray-600 mr-2"></i>
+                        }
+                        @p.Caption
+                    </button>
+                }
+            }
+        }
+    </div>
+</div>

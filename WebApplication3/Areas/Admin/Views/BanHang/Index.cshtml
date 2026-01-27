@@ -1,0 +1,377 @@
+@model IEnumerable<WebApplication3.Models.SanPham>
+@{
+    ViewBag.Title = "Bán Hàng (POS)";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    /* POS Specific Overrides for Full Height */
+    :root { --header-height: 70px; }
+    .pos-container { height: calc(100vh - var(--header-height)); overflow: hidden; }
+    .pos-section { height: 100%; display: flex; flex-direction: column; }
+    .product-grid-container { flex: 1; overflow-y: auto; overflow-x: hidden; }
+    .cart-list-container { flex: 1; overflow-y: auto; overflow-x: hidden; }
+    
+    .product-card { transition: all 0.1s; cursor: pointer; border: 1px solid #e3e6f0; }
+    .product-card:active { transform: scale(0.96); }
+    .product-card:hover { border-color: #4e73df !important; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important; }
+    .product-img-aspect { aspect-ratio: 1/1; object-fit: contain; padding: 10px; }
+    
+    /* Clean Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    
+    [x-cloak] { display: none !important; }
+</style>
+
+<div x-data="posApp()" x-init="initApp()" class="pos-container d-flex flex-column bg-white fw-sans" @@keydown.window="handleKeys($event)" x-cloak>
+    
+    <!-- Top Bar (Search & Info) - Fixed Height -->
+    <div class="bg-white border-bottom d-flex align-items-center justify-content-between px-3 py-2 shadow-sm z-10" style="height: var(--header-height);">
+        <div class="d-flex align-items-center flex-grow-1 me-4">
+            <h4 class="m-0 text-primary fw-bold me-4 d-flex align-items-center gap-2"><i class="fas fa-desktop"></i> POS</h4>
+            
+            <!-- Smart Search -->
+            <div class="position-relative flex-grow-1" style="max-width: 600px;">
+                <div class="input-group input-group-lg border rounded-pill overflow-hidden bg-light focus-within-shadow transition-all">
+                    <span class="input-group-text bg-transparent border-0 ps-3"><i class="fas fa-search text-gray-500"></i></span>
+                    <input type="text" id="searchInput" x-model="search" @@input.debounce.300ms="fetchProducts()" 
+                           class="form-control bg-transparent border-0 fw-bold small text-dark" 
+                           placeholder="Tìm tên, mã SP hoặc quét mã vạch... (F2)" autocomplete="off">
+                    <span x-show="loading" class="input-group-text bg-transparent border-0"><i class="fas fa-circle-notch fa-spin text-primary"></i></span>
+                    <button x-show="search" @@click="search=''; fetchProducts()" class="btn btn-link text-muted text-decoration-none pe-3"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+             <div class="text-end d-none d-md-block lh-1">
+                 <div class="text-xs text-uppercase text-muted fw-bold mb-1">Nhân viên</div>
+                 <div class="fw-bold text-dark small">@User.Identity.Name</div>
+             </div>
+             <button @@click="toggleFullscreen()" class="btn btn-outline-gray rounded-circle p-2 border-0 hover-bg-gray-100" title="Toàn màn hình"><i class="fas fa-expand fa-lg text-gray-600"></i></button>
+        </div>
+    </div>
+
+    <!-- Main Content Split -->
+    <div class="row g-0 flex-grow-1" style="min-height: 0;">
+        
+        <!-- LEFT: Product Grid (65%) -->
+        <div class="col-lg-8 border-end pos-section bg-gray-50">
+            <!-- Filter / Breadcrumbs -->
+            <div class="d-flex px-3 py-2 gap-2 overflow-auto text-nowrap border-bottom bg-white d-none d-sm-flex align-items-center">
+                 <button class="btn btn-sm btn-primary rounded-pill px-3 fw-bold">Tất cả</button>
+                 <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 border-0 bg-light text-dark fw-bold">Điện thoại</button>
+                 <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 border-0 bg-light text-dark fw-bold">Phụ kiện</button>
+            </div>
+
+            <!-- Grid -->
+            <div class="product-grid-container p-3">
+                <!-- Loading State -->
+                <div x-show="loading && products.length === 0">
+                    <div class="h-100 d-flex flex-column align-items-center justify-content-center text-muted" style="min-height: 200px;">
+                        <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+                        <p class="fw-bold">Đang tải dữ liệu...</p>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div x-show="!loading && products.length === 0" style="display: none;">
+                    <div class="h-100 d-flex flex-column align-items-center justify-content-center text-muted opacity-50" style="min-height: 200px;">
+                        <i class="fas fa-box-open fa-5x mb-3 text-gray-300"></i>
+                        <p class="fw-bold">Không tìm thấy sản phẩm nào</p>
+                    </div>
+                </div>
+
+                <!-- Product List -->
+                <div class="row row-cols-3 row-cols-xl-4 row-cols-xxl-5 g-2" x-show="products.length > 0">
+                    <template x-for="p in products" :key="p.Id">
+                        <div class="col">
+                            <div @@click="addToCart(p)" class="card h-100 bg-white product-card rounded-3 overflow-hidden position-relative group">
+                                <div class="position-relative bg-white text-center">
+                                    <img :src="p.AnhDaiDien || '/Content/no-image.png'" class="card-img-top product-img-aspect">
+                                    <span x-show="p.IsFlashSale" class="position-absolute top-0 start-0 m-1 badge bg-gradient-danger text-uppercase shadow-sm" style="font-size:0.6rem">Flash Sale</span>
+                                    <span x-show="p.SoLuongTon <= 0" class="position-absolute top-0 end-0 m-1 badge bg-dark opacity-75 shadow-sm">Hết hàng</span>
+                                </div>
+                                <div class="card-body p-2 text-center d-flex flex-column justify-content-between border-top bg-white">
+                                    <div class="text-truncate fw-bold text-dark mb-1 small" x-text="p.TenSanPham" :title="p.TenSanPham"></div>
+                                    <div class="mb-1">
+                                        <div class="fw-bold text-primary" x-text="formatMoney(p.GiaBan)"></div>
+                                        <div x-show="p.GiaGoc > p.GiaBan" class="text-muted text-decoration-line-through text-xs" x-text="formatMoney(p.GiaGoc)"></div>
+                                    </div>
+                                    <div class="text-xs text-muted fw-bold">Kho: <span x-text="p.SoLuongTon" :class="{'text-danger': p.SoLuongTon < 5}"></span></div>
+                                </div>
+                                <!-- Ripple/Hover overlay -->
+                                <div class="position-absolute top-0 start-0 w-100 h-100 bg-primary opacity-0 group-hover:opacity-5 transition-opacity pointer-events-none"></div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Cart & Pay (35%) -->
+        <div class="col-lg-4 pos-section bg-white d-flex flex-column shadow-lg z-20">
+            
+            <!-- Customer Selector (Hidden) -->
+            <div class="p-3 border-bottom bg-white z-10 w-100 d-none">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-primary ps-3"><i class="fas fa-user-circle fa-lg"></i></span>
+                    <input type="text" x-model="customer.phone" class="form-control border-start-0 ps-2 fw-bold" placeholder="Tìm khách hàng (SĐT)..." list="recentCustomers">
+                    <button class="btn btn-primary" type="button"><i class="fas fa-plus"></i></button>
+                    <datalist id="recentCustomers"><option value="0987654321">Khách A</option></datalist>
+                </div>
+                <div x-show="customer.phone" class="small text-success mt-1 ms-1 fw-bold"><i class="fas fa-check-circle me-1"></i> Khách hàng mới (Khách lẻ)</div>
+            </div>
+
+            <!-- Cart Items List -->
+            <div class="cart-list-container bg-surface-secondary flex-grow-1 position-relative">
+                 <template x-if="cart.length === 0">
+                    <div class="position-absolute top-50 start-50 translate-middle text-center text-muted opacity-50">
+                        <i class="fas fa-shopping-basket fa-4x mb-3 text-gray-300"></i>
+                        <p class="fw-bold">Giỏ hàng trống</p>
+                    </div>
+                 </template>
+
+                 <table class="table table-hover mb-0 bg-white" x-show="cart.length > 0">
+                    <thead class="bg-gray-100 sticky-top shadow-sm text-uppercase text-xs fw-bold text-muted">
+                        <tr>
+                            <th class="ps-3 border-0 py-2">Sản phẩm</th>
+                            <th class="text-center border-0 py-2" style="width: 100px;">SL</th>
+                            <th class="text-end pe-3 border-0 py-2">Thành tiền</th>
+                            <th class="border-0 py-2" style="width: 30px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <template x-for="(item, index) in cart" :key="item.Id">
+                            <tr class="align-middle group">
+                                <td class="ps-3 py-2">
+                                    <div class="fw-bold text-dark text-truncate small" style="max-width: 160px;" x-text="item.TenSanPham"></div>
+                                    <div class="text-xs text-muted" x-show="item.Discount > 0">
+                                        <s x-text="formatMoney(item.Price)"></s> 
+                                        <span class="text-danger fw-bold ms-1" x-text="'-'+formatMoney(item.Discount)"></span>
+                                    </div>
+                                    <div class="text-xs text-primary fw-bold" x-show="item.Discount == 0" x-text="formatMoney(item.Price)"></div>
+                                </td>
+                                <td class="text-center py-2">
+                                    <div class="input-group input-group-sm w-auto mx-auto border rounded overflow-hidden">
+                                        <button class="btn btn-light bg-white border-0 px-2 text-muted hover-bg-gray-100" @@click="updateQty(item.Id, -1)"><i class="fas fa-minus text-xs"></i></button>
+                                        <input type="text" class="form-control text-center px-0 py-0 fw-bold border-0 bg-transparent" style="width: 30px;" x-model.number="item.Qty" @@change="validateQty(item.Id)">
+                                        <button class="btn btn-light bg-white border-0 px-2 text-muted hover-bg-gray-100" @@click="updateQty(item.Id, 1)"><i class="fas fa-plus text-xs"></i></button>
+                                    </div>
+                                </td>
+                                <td class="text-end pe-3 py-2 fw-bold text-dark small" x-text="formatMoney((item.Price - item.Discount) * item.Qty)"></td>
+                                <td class="py-2 text-center">
+                                    <button @@click="removeFromCart(item.Id)" class="btn btn-link text-danger p-0 opacity-0 group-hover:opacity-100 transition-opacity"><i class="fas fa-trash-alt"></i></button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                 </table>
+            </div>
+
+            <!-- Payment Dashboard (Fixed Bottom) -->
+            <div class="border-top bg-white p-3 shadow-lg z-30">
+                <!-- Totals -->
+                <div class="d-flex justify-content-between mb-1 small text-muted font-weight-bold">
+                    <span>Tổng số lượng:</span>
+                    <span class="text-dark" x-text="itemCount"></span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 align-items-end">
+                    <span class="text-dark fw-bold">TỔNG TIỀN PHẢI THU:</span>
+                    <span class="fw-bold fs-4 text-primary lh-1" x-text="formatMoney(total)"></span>
+                </div>
+                
+                <!-- Payment Calc -->
+                <div class="bg-gray-50 p-3 rounded-3 mb-3 border border-dashed border-secondary">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="small fw-bold text-muted text-uppercase">Khách đưa (F8)</label>
+                        <div class="input-group input-group-sm w-50">
+                            <input type="text" x-model="amountGiven" @@input="formatAmountGiven()" class="form-control text-end fw-bold text-success border-success bg-white shadow-none" placeholder="0">
+                            <span class="input-group-text bg-white border-success text-success fw-bold">₫</span>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="small fw-bold text-muted text-uppercase">Tiền thừa trả khách</label>
+                        <span class="fw-bold text-danger fs-5" x-text="formatMoney(changeDue)"></span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2 d-md-flex">
+                     <button class="btn btn-outline-danger flex-grow-1 py-3 fw-bold small text-uppercase" @@click="clearCart()" :disabled="cart.length===0"><i class="fas fa-times me-1"></i>Hủy (ESC)</button>
+                     <button class="btn btn-success flex-grow-1 py-3 fw-bold fs-5 text-uppercase shadow-sm" 
+                             @@click="checkout()" 
+                             :disabled="cart.length===0 || processing">
+                         <span x-show="!processing"><i class="fas fa-check-circle me-1"></i> THANH TOÁN (F9)</span>
+                         <span x-show="processing"><i class="fas fa-circle-notch fa-spin"></i> Xử lý...</span>
+                     </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        document.body.classList.add('overflow-hidden'); 
+
+        function posApp() {
+            return {
+                products: [],
+                cart: [],
+                search: '',
+                loading: true,
+                processing: false,
+                customer: { phone: '', name: 'Khách lẻ' },
+                amountGivenRaw: 0, 
+                amountGiven: '', 
+
+                initApp() {
+                    console.log('POS App Initialized');
+                    this.fetchProducts();
+                },
+                
+                async fetchProducts() {
+                    this.loading = true;
+                    try {
+                        const url = '@Url.Action("GetProducts", "BanHang", new { Area = "Admin" })';
+                        console.log('Fetching products from:', url, 'Keyword:', this.search);
+                        
+                        const response = await axios.get(url, { params: { keyword: this.search } });
+                        
+                        if (response.data.success) {
+                            this.products = response.data.data.map(p => ({
+                                Id: p.Id,
+                                TenSanPham: p.TenSanPham,
+                                AnhDaiDien: p.AnhDaiDien,
+                                SoLuongTon: p.SoLuongTon, // Actually maps to SoLuong from Backend now
+                                IsFlashSale: p.IsFlashSale,
+                                GiaBan: (p.IsFlashSale && p.GiaFlashSale) ? p.GiaFlashSale : (p.GiaKhuyenMai || p.Gia),
+                                GiaGoc: p.Gia
+                            }));
+                        } else {
+                            console.error('API Error:', response.data.message);
+                        }
+                    } catch (e) { 
+                        console.error('Fetch error:', e); 
+                        if(this.products.length === 0) this.products = []; // Ensure empty array on error
+                    } finally { 
+                        this.loading = false; 
+                    }
+                },
+
+                addToCart(product) {
+                    if (product.SoLuongTon <= 0) { alert('Hết hàng!'); return; }
+                    
+                    const existing = this.cart.find(x => x.Id === product.Id);
+                    if (existing) {
+                        if (existing.Qty >= product.SoLuongTon) { alert('Không đủ tồn kho!'); return; }
+                        existing.Qty++;
+                    } else {
+                        this.cart.unshift({
+                            Id: product.Id,
+                            TenSanPham: product.TenSanPham,
+                            Price: product.GiaBan, 
+                            Discount: 0, 
+                            Qty: 1,
+                            MaxQty: product.SoLuongTon
+                        });
+                    }
+                    this.playBeep();
+                },
+
+                removeFromCart(id) {
+                    this.cart = this.cart.filter(x => x.Id !== id);
+                },
+
+                updateQty(id, delta) {
+                    const item = this.cart.find(x => x.Id === id);
+                    if (!item) return;
+                    let newQty = item.Qty + delta;
+                    if (newQty <= 0) this.removeFromCart(id);
+                    else if (newQty > item.MaxQty) { alert('Hết hàng trong kho!'); item.Qty = item.MaxQty; }
+                    else item.Qty = newQty;
+                },
+
+                validateQty(id) {
+                    const item = this.cart.find(x => x.Id === id);
+                    if (!item) return;
+                    if (item.Qty > item.MaxQty) item.Qty = item.MaxQty;
+                    if (item.Qty < 1) item.Qty = 1;
+                },
+
+                clearCart() {
+                    if (confirm('Xóa toàn bộ giỏ hàng?')) {
+                        this.cart = [];
+                        this.amountGiven = '';
+                        this.amountGivenRaw = 0;
+                        this.customer.phone = '';
+                    }
+                },
+
+                // --- Payment Logic ---
+                get itemCount() { return this.cart.reduce((sum, x) => sum + x.Qty, 0); },
+                get total() { return this.cart.reduce((sum, x) => sum + ((x.Price - x.Discount) * x.Qty), 0); },
+                get changeDue() { 
+                    if (this.amountGivenRaw < this.total) return 0;
+                    return this.amountGivenRaw - this.total;
+                },
+
+                formatAmountGiven() {
+                    let val = this.amountGiven.replace(/\D/g, '');
+                    if (!val) { this.amountGivenRaw = 0; this.amountGiven = ''; return; }
+                    this.amountGivenRaw = parseInt(val);
+                    this.amountGiven = new Intl.NumberFormat('vi-VN').format(this.amountGivenRaw);
+                },
+
+                async checkout() {
+                    if (this.cart.length === 0 || !confirm(`Thanh toán đơn ${this.formatMoney(this.total)}?`)) return;
+                    this.processing = true;
+                    try {
+                        const payload = {
+                            CustomerName: this.customer.name,
+                            CustomerPhone: this.customer.phone,
+                            TotalAmount: this.total,
+                            Cart: this.cart.map(x => ({ Id: x.Id, Qty: x.Qty, Price: x.Price }))
+                        };
+                        const response = await axios.post('@Url.Action("ProcessOrder", "BanHang", new { Area = "Admin" })', payload);
+                        if (response.data.success) {
+                            alert('Thanh toán thành công!');
+                            this.clearCartAfterSuccess();
+                            this.fetchProducts(); 
+                        } else {
+                            alert('Lỗi: ' + response.data.message);
+                        }
+                    } catch (e) { alert('Lỗi hệ thống: ' + e.message); } 
+                    finally { this.processing = false; }
+                },
+
+                clearCartAfterSuccess() {
+                    this.cart = [];
+                    this.amountGiven = '';
+                    this.amountGivenRaw = 0;
+                    this.customer.phone = '';
+                },
+
+                formatMoney(amount) {
+                    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+                },
+                playBeep() { /* Beep */ },
+                handleKeys(e) {
+                    if (e.key === 'F2') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+                    if (e.key === 'F9') { e.preventDefault(); this.checkout(); }
+                    if (e.key === 'Escape') { e.preventDefault(); this.clearCart(); }
+                },
+                toggleFullscreen() {
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+                    else if (document.exitFullscreen) document.exitFullscreen();
+                }
+            }
+        }
+    </script>
+}

@@ -1,0 +1,167 @@
+@model IEnumerable<WebApplication3.Models.SanPham>
+@using System.Globalization
+
+<!-- Minimal Sort Toolbar -->
+<div class="flex flex-col sm:flex-row justify-between items-center mb-8 pb-4 border-b border-gray-200">
+    <span class="text-gray-500 text-sm font-medium uppercase tracking-wide">@((Model != null ? Model.Count() : 0)) Sản phẩm</span>
+    <div class="relative z-10 group">
+        @{
+            var currentSort = ViewBag.CurrentSort as string;
+            var sortLabel = "MỚI NHẤT";
+            switch (currentSort)
+            {
+                case "price_asc": sortLabel = "GIÁ THẤP ĐẾN CAO"; break;
+                case "price_desc": sortLabel = "GIÁ CAO ĐẾN THẤP"; break;
+                case "name_asc": sortLabel = "TÊN A-Z"; break;
+            }
+        }
+        <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-500 uppercase tracking-wider font-bold">Sắp xếp:</span>
+            <div class="relative flex items-center gap-1 cursor-pointer">
+                <span class="text-sm font-bold uppercase tracking-wide text-black">@sortLabel</span>
+                <i class="fas fa-chevron-down text-xs text-black transition-transform group-hover:rotate-180"></i>
+                
+                <select class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" onchange="loadProducts(this.value)">
+                    <option value="@Url.Action("Index", new { sort="newest", category = ViewBag.CategoryId, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice })" @(currentSort == "newest" ? "selected" : "")>Mới Nhất</option>
+                    <option value="@Url.Action("Index", new { sort="price_asc", category = ViewBag.CategoryId, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice })" @(currentSort == "price_asc" ? "selected" : "")>Giá thấp đến cao</option>
+                    <option value="@Url.Action("Index", new { sort="price_desc", category = ViewBag.CategoryId, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice })" @(currentSort == "price_desc" ? "selected" : "")>Giá cao đến thấp</option>
+                    <option value="@Url.Action("Index", new { sort="name_asc", category = ViewBag.CategoryId })" @(currentSort == "name_asc" ? "selected" : "")>Tên A-Z</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            var isSoldOut = item.SoLuong <= 0; // Assuming SoLuong exists
+            var discount = 0;
+            if (item.GiaFlashSale.HasValue && item.Gia > 0)
+            {
+                discount = (int)Math.Round((1 - (item.GiaFlashSale.Value / item.Gia)) * 100);
+            }
+            else if (item.GiaKhuyenMai.HasValue && item.Gia > 0)
+            {
+                 discount = (int)Math.Round((1 - (item.GiaKhuyenMai.Value / item.Gia)) * 100);
+            }
+
+            <div class="group relative flex flex-col">
+                <!-- Image Wrapper -->
+                <div class="relative aspect-square bg-white overflow-hidden mb-4 rounded-[10px] p-4 flex items-center justify-center">
+                    <a href="@Url.Action("Details", "Products", new { id = item.Id })" class="block w-full h-full">
+                         <img src="@(string.IsNullOrEmpty(item.AnhDaiDien) ? "/Content/no-image.png" : item.AnhDaiDien)" 
+                              class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" 
+                              alt="@item.TenSanPham">
+                    </a>
+
+                    <!-- Badges -->
+                    <div class="absolute top-0 left-0 p-0 transform">
+                         @if(!isSoldOut)
+                         {
+                             if (discount > 0)
+                             {
+                                 <div class="bg-red-600 text-white text-[10px] font-bold px-2 py-1 uppercase tracking-widest">
+                                     @(discount)% OFF
+                                 </div>
+                             }
+                             else if(item.Moi)
+                             {
+                                 <div class="bg-black text-white text-[10px] font-bold px-2 py-1 uppercase tracking-widest">
+                                     NEW
+                                 </div>
+                             }
+                         }
+                    </div>
+                     <!-- Sold Out Overlay -->
+                    @if(isSoldOut)
+                    {
+                         <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                             <span class="text-white font-bold uppercase tracking-widest border-2 border-white px-4 py-2 text-xs">Hết Hàng</span>
+                         </div>
+                    }
+
+                    <!-- Quick Action (Bottom of Image) -->
+                    @if(!isSoldOut)
+                    {
+                        <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                             <a href="@Url.Action("ThemVaoGio", "GioHang", new { sanPhamId = item.Id, soLuong = 1 })" class="block w-full bg-white text-black text-center text-xs font-bold uppercase tracking-wider py-3 hover:bg-black hover:text-white transition-colors shadow-lg">
+                                 Thêm vào giỏ
+                             </a>
+                        </div>
+                    }
+                </div>
+                
+                <!-- Info -->
+                <div class="flex flex-col gap-1 items-start">
+                    <span class="text-[10px] text-gray-500 uppercase tracking-widest">@item.DanhMuc.TenDanhMuc</span>
+                    
+                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wide leading-relaxed min-h-[40px] line-clamp-2">
+                        <a href="@Url.Action("Details", "Products", new { id = item.Id })" class="hover:underline">@item.TenSanPham</a>
+                    </h3>
+
+                    <div class="mt-1 flex items-baseline gap-3">
+                         @if(item.GiaFlashSale.HasValue) 
+                         {
+                             <span class="text-sm font-bold text-black">@string.Format("{0:N0} VND", item.GiaFlashSale)</span>
+                             <span class="text-xs text-gray-400 line-through">@string.Format("{0:N0} VND", item.Gia)</span>
+                         }
+                         else if(item.GiaKhuyenMai.HasValue)
+                         {
+                             <span class="text-sm font-bold text-black">@string.Format("{0:N0} VND", item.GiaKhuyenMai)</span>
+                             <span class="text-xs text-gray-400 line-through">@string.Format("{0:N0} VND", item.Gia)</span>
+                         }
+                         else
+                         {
+                             <span class="text-sm font-bold text-black">@string.Format("{0:N0} VND", item.Gia)</span>
+                         }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-span-full py-20 text-center">
+             <p class="text-gray-500 text-sm uppercase tracking-wide">Không tìm thấy sản phẩm nào phù hợp.</p>
+             <a href="@Url.Action("Index")" class="inline-block mt-4 text-xs font-bold uppercase border-b border-black text-black hover:text-gray-600 transition-colors">
+                    Xóa Bộ Lọc
+             </a>
+        </div>
+    }
+</div>
+
+<!-- Pagination (Minimal) -->
+<div class="mt-16 flex justify-center">
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav class="flex items-center gap-4">
+            <!-- Prev -->
+            @if (ViewBag.CurrentPage > 1)
+            {
+                <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1, category = ViewBag.CategoryId, sort = Request["sort"], minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice })" onclick="return loadProducts(this.href)" class="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 text-gray-500 hover:border-black hover:text-black transition-colors"><i class="fas fa-chevron-left text-xs"></i></a>
+            }
+
+            @{
+                int totalPages = ViewBag.TotalPages;
+                int currentPage = ViewBag.CurrentPage;
+            }
+
+            <div class="flex gap-2 text-sm font-medium">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    if (i == currentPage) { <span class="w-8 h-8 flex items-center justify-center bg-black text-white rounded-full">@i</span> }
+                    else { <a href="@Url.Action("Index", new { page = i, category = ViewBag.CategoryId, sort = Request["sort"], minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice })" onclick="return loadProducts(this.href)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-black">@i</a> }
+                }
+            </div>
+
+            <!-- Next -->
+            @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+            {
+                <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, category = ViewBag.CategoryId, sort = Request["sort"], minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice })" onclick="return loadProducts(this.href)" class="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 text-gray-500 hover:border-black hover:text-black transition-colors"><i class="fas fa-chevron-right text-xs"></i></a>
+            }
+        </nav>
+    }
+</div>

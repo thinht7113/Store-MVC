@@ -1,0 +1,58 @@
+@model WebApplication3.Areas.Admin.Controllers.EditUserViewModel
+
+@{
+    ViewBag.Title = "Cập Nhật Người Dùng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Cập Nhật Người Dùng</h1>
+</div>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-dashboard p-4">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.Id)
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.HoTen, "Họ Tên", htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.HoTen, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.HoTen, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phân Quyền</label>
+                    <div class="card p-3">
+                        @foreach (var item in Model.RolesList)
+                        {
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="selectedRole" value="@item.Value" checked="@item.Selected" />
+                                <label class="form-check-label">@item.Text</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i> Lưu Thay Đổi
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Quay Lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

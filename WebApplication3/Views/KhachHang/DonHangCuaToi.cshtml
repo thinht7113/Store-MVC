@@ -1,0 +1,102 @@
+@model IEnumerable<WebApplication3.Models.DonHang>
+
+@{
+    ViewBag.Title = "Lịch Sử Đơn Hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="bg-gray-50 min-h-screen py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Sidebar -->
+            <div class="w-full md:w-1/4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-24">
+                    <div class="p-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-center">
+                        <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl backdrop-blur-sm shadow-inner">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h5 class="font-bold text-lg truncate">@User.Identity.Name</h5>
+                        <p class="text-blue-100 text-xs">Thành viên thân thiết</p>
+                    </div>
+                    
+                    <nav class="p-4 space-y-2">
+                        <a href="@Url.Action("Index", "KhachHang")" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-50 hover:text-primary transition-colors">
+                            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600"><i class="fas fa-user-cog"></i></div>
+                            <span>Thông Tin Cá Nhân</span>
+                        </a>
+                        <a href="@Url.Action("DonHangCuaToi", "KhachHang")" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-50 text-blue-600 font-bold transition-colors">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center"><i class="fas fa-box"></i></div>
+                            <span>Lịch Sử Đơn Hàng</span>
+                        </a>
+                         <a href="@Url.Action("Index", "GioHang")" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-50 hover:text-primary transition-colors">
+                            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600"><i class="fas fa-shopping-cart"></i></div>
+                            <span>Giỏ Hàng Của Tôi</span>
+                        </a>
+                         <form action="@Url.Action("LogOff", "Account")" method="post" id="logoutFormClient">
+                            @Html.AntiForgeryToken()
+                             <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center"><i class="fas fa-sign-out-alt"></i></div>
+                                <span>Đăng Xuất</span>
+                            </button>
+                        </form>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="w-full md:w-3/4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                     <div class="p-6 md:p-8 border-b border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900">Đơn Hàng Của Bạn</h2>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-100">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Mã Đơn</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Ngày Đặt</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Tổng Tiền</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Trạng Thái</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Hành Động</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">#@item.Id</td>
+                                        <td class="px-6 py-4 text-sm text-gray-500">@item.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td class="px-6 py-4 text-sm font-bold text-gray-900">@string.Format("{0:N0}", item.TongTien) đ</td>
+                                        <td class="px-6 py-4">
+                                            @if (item.TrangThai <= 1) { <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">Chờ xác nhận</span> }
+                                            else if (item.TrangThai == 2) { <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">Đã xác nhận</span> }
+                                            else if (item.TrangThai == 3) { <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full">Đang giao</span> }
+                                            else if (item.TrangThai == 4) { <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">Hoàn thành</span> }
+                                            else { <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full">Đã hủy</span> }
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <a href="@Url.Action("ChiTietDonHang", new { id = item.Id })" class="text-primary hover:text-blue-700 font-medium text-sm border border-primary hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors inline-block">
+                                                Xem Chi Tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                                @if (!Model.Any())
+                                {
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+                                            <div class="mb-4 text-gray-300 text-4xl"><i class="fas fa-box-open"></i></div>
+                                            <p>Bạn chưa có đơn hàng nào.</p>
+                                            <a href="@Url.Action("Index", "Products")" class="inline-block mt-4 text-primary font-bold hover:underline">Mua sắm ngay</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

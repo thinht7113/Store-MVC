@@ -1,0 +1,22 @@
+@model WebApplication3.Models.FlashSaleSlot
+@{ ViewBag.Title = "Chi Tiết Khung Giờ"; Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; }
+
+<div class="d-flex justify-content-between mb-3">
+    <h3>@Model.Description <small class="text-muted">(@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm"))</small></h3>
+    <a href="@Url.Action("AddProducts", new { id = Model.Id })" class="btn btn-success"><i class="fas fa-plus"></i> Thêm Sản Phẩm</a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <h5>Sản phẩm trong khung giờ này:</h5>
+        <ul>
+        @foreach(var p in Model.SanPhams) {
+            <li>
+                <strong>@p.TenSanPham</strong> - 
+                Giá gốc: @(p.Gia.ToString("N0"))đ -> 
+                Sale: @(p.GiaFlashSale?.ToString("N0") ?? "N/A")đ
+            </li>
+        }
+        </ul>
+    </div>
+</div>

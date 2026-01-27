@@ -1,0 +1,51 @@
+@{
+    ViewBag.Title = "Chương Trình Hoàn Xu";
+}
+
+<div class="bg-yellow-50 py-8 min-h-screen">
+    <div class="max-w-4xl mx-auto px-4">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-yellow-500 p-6 text-center text-white">
+                <i class="fas fa-coins text-5xl mb-4 animate-bounce"></i>
+                <h1 class="text-3xl font-bold">Hoàn Xu Mỗi Ngày</h1>
+                <p class="mt-2 text-yellow-100">Mua càng nhiều - Hoàn càng lớn</p>
+            </div>
+            
+            <div class="p-8">
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-orange-50 p-6 rounded-lg border border-orange-100">
+                        <h3 class="text-lg font-bold text-orange-800 mb-2">Hạng Bạc</h3>
+                        <div class="text-3xl font-bold text-orange-600 mb-1">1%</div>
+                        <p class="text-sm text-gray-600">Hoàn xu cho mọi đơn hàng</p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-lg border border-purple-100">
+                        <h3 class="text-lg font-bold text-purple-800 mb-2">Hạng Vàng</h3>
+                        <div class="text-3xl font-bold text-purple-600 mb-1">2%</div>
+                        <p class="text-sm text-gray-600">Hoàn xu + Ưu đãi sinh nhật</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-gray-800">Cách sử dụng xu:</h3>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                        <p class="text-gray-600">1 Xu = 1 VND. Được trừ trực tiếp vào đơn hàng tiếp theo.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                        <p class="text-gray-600">Không giới hạn số lượng xu sử dụng trên một đơn hàng.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                        <p class="text-gray-600">Xu có thời hạn sử dụng 12 tháng kể từ ngày nhận.</p>
+                    </div>
+                </div>
+                 <div class="text-center mt-8">
+                    <a href="@Url.Action("Index", "Products")" class="inline-block bg-yellow-500 text-white font-bold py-3 px-8 rounded-full hover:bg-yellow-600 transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        Săn Xu Ngay
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

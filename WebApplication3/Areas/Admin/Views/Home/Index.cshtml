@@ -1,0 +1,310 @@
+@model IEnumerable<WebApplication3.Models.DonHang>
+
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    
+    // Format Helper
+    Func<decimal, string> FormatMoney = (amount) => amount.ToString("N0") + " ₫";
+}
+
+<div class="row g-4 mb-4">
+    <!-- Metric Cards -->
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-title">TỔNG DOANH THU</div>
+                    <div class="stat-value">@FormatMoney(ViewBag.TotalRevenue)</div>
+                    <div class="text-success small fw-bold">Tổng thu (Đã hoàn thành)</div>
+                </div>
+                <div class="stat-icon blue">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-title">ĐƠN HÀNG MỚI</div>
+                    <div class="stat-value">@ViewBag.NewOrdersCount</div>
+                    <div class="text-warning small fw-bold">Đang chờ xử lý</div>
+                </div>
+                <div class="stat-icon purple">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-title">KHÁCH HÀNG</div>
+                    <div class="stat-value">@ViewBag.UsersCount</div>
+                    <div class="text-success small fw-bold">Tài khoản đăng ký</div>
+                </div>
+                <div class="stat-icon green">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-title">SẢN PHẨM</div>
+                    <div class="stat-value">@ViewBag.ProductsCount</div>
+                    <div class="text-muted small">Đang hoạt động</div>
+                </div>
+                <div class="stat-icon red">
+                    <i class="fas fa-box"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart -->
+    <div class="col-12 col-lg-8">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="m-0 fw-bold text-main">Biểu Đồ Doanh Thu</h5>
+                <select class="form-select form-select-sm w-auto">
+                    <option>7 Ngày qua</option>
+                    <option>Tháng này</option>
+                </select>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Category Chart -->
+    <div class="col-12 col-lg-4">
+        <div class="stat-card h-100">
+             <h5 class="mb-4 fw-bold text-main">Tỷ Lệ Danh Mục</h5>
+             <div style="height: 250px; position: relative;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+             <div class="text-center mt-3 text-muted small">Phân bố sản phẩm theo danh mục</div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Products Stats -->
+<div class="row g-4 mb-4">
+    <!-- Most Viewed -->
+    <div class="col-12 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-transparent border-0 py-3">
+                <h5 class="mb-0 fw-bold text-main"><i class="fas fa-eye me-2 text-primary"></i>Top Xem Nhiều</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Sản Phẩm</th>
+                                <th class="text-center">Lượt Xem</th>
+                                <th class="text-end">Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.MostViewedProducts != null)
+                            {
+                                foreach (var item in ViewBag.MostViewedProducts)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-truncate" style="max-width: 200px;">@item.TenSanPham</div>
+                                        </td>
+                                        <td class="text-center"><span class="badge bg-primary-subtle text-primary rounded-pill">@item.LuotXem</span></td>
+                                        <td class="text-end fw-bold">@FormatMoney(item.Gia)</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Best Selling -->
+    <div class="col-12 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-transparent border-0 py-3">
+                <h5 class="mb-0 fw-bold text-main"><i class="fas fa-trophy me-2 text-warning"></i>Top Bán Chạy</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Sản Phẩm</th>
+                                <th class="text-center">Đã Bán</th>
+                                <th class="text-end">Doanh Thu (Ước tính)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.BestSellingProducts != null)
+                            {
+                                foreach (var item in ViewBag.BestSellingProducts)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-truncate" style="max-width: 200px;">@item.TenSanPham</div>
+                                        </td>
+                                        <td class="text-center"><span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">@item.SoLuongDaBan</span></td>
+                                        <td class="text-end fw-bold">@FormatMoney(item.Gia * item.SoLuongDaBan)</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-card border-0 shadow-sm rounded-4 overlay-hidden">
+            <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
+                 <h5 class="m-0 fw-bold text-main">Đơn Hàng Gần Đây</h5>
+                 <a href="@Url.Action("Index", "DonHangs")" class="btn btn-primary btn-sm">Xem Tất Cả</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle text-nowrap mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Mã Đơn</th>
+                            <th>Khách Hàng</th>
+                            <th>Ngày Đặt</th>
+                            <th>Tổng Tiền</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>#@item.Id</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-2 bg-light text-primary fw-bold d-flex align-items-center justify-content-center" style="width:32px;height:32px;border-radius:50%">
+                                                @(item.NguoiDung != null && !string.IsNullOrEmpty(item.NguoiDung.HoTen) ? item.NguoiDung.HoTen.Substring(0,1) : "K")
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">@item.SoDienThoai</div>
+                                                <small class="text-muted">@(item.NguoiDung != null ? item.NguoiDung.HoTen : "Khách vãng lai")</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@item.NgayDat.ToString("dd/MM/yyyy")</td>
+                                    <td class="fw-bold text-primary">@FormatMoney(item.TongTien)</td>
+                                    <td>
+                                        @switch(item.TrangThai)
+                                        {
+                                            case 0: <span class="badge bg-warning text-dark">Chờ xác nhận</span>; break;
+                                            case 1: <span class="badge bg-info">Đã xác nhận</span>; break;
+                                            case 2: <span class="badge bg-primary">Đang giao</span>; break;
+                                            case 3: <span class="badge bg-success">Đã giao</span>; break;
+                                            case 4: <span class="badge bg-success">Hoàn thành</span>; break;
+                                            case 5: <span class="badge bg-danger">Đã hủy</span>; break;
+                                            default: <span class="badge bg-secondary">Khác</span>; break;
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Details", "DonHangs", new { id = item.Id })" class="btn btn-sm btn-light"><i class="fas fa-eye"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Chưa có đơn hàng nào.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Revenue Chart
+            fetch('/Admin/Stats/GetRevenueData')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('revenueChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Doanh Thu (VNĐ)',
+                            data: data.values,
+                            backgroundColor: 'rgba(67, 94, 190, 0.1)',
+                            borderColor: '#435ebe',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            });
+
+            // Category Chart
+             fetch('/Admin/Stats/GetCategoryData')
+            .then(response => response.json())
+            .then(data => {
+                const ctx2 = document.getElementById('categoryChart').getContext('2d');
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.values,
+                            backgroundColor: ['#435ebe', '#57caeb', '#ff7976', '#feb019', '#e2e2e2'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            });
+        });
+    </script>
+}

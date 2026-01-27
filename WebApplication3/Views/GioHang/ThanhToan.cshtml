@@ -1,0 +1,465 @@
+@model List<WebApplication3.Models.CartItem>
+
+@{
+    ViewBag.Title = "Thanh Toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    decimal tongTien = Model != null ? Model.Sum(x => x.ThanhTien) : 0;
+}
+
+<div class="bg-gray-50 min-h-screen py-8 font-sans text-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="text-2xl font-bold flex items-center gap-3">
+                <span class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-md"><i class="fas fa-check"></i></span>
+                Hoàn Tất Đơn Hàng
+            </h1>
+            <a href="@Url.Action("Index", "GioHang")" class="text-sm font-bold text-gray-500 hover:text-primary transition-colors flex items-center gap-1">
+                <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
+            </a>
+        </div>
+
+        @using (Html.BeginForm("ThanhToan", "GioHang", FormMethod.Post, new { id = "checkout-form" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="flex flex-col lg:flex-row gap-8">
+                
+                <!-- LEFT: Shipping & Payment -->
+                <div class="lg:w-2/3 space-y-6">
+                    
+                    <!-- 1. Shipping Info -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-primary"></div>
+                        <h2 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                            <i class="fas fa-shipping-fast text-primary"></i> Thông Tin Giao Hàng
+                        </h2>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 flex items-center gap-3 animate-pulse">
+                                <i class="fas fa-exclamation-circle text-xl"></i>
+                                <span>@ViewBag.Error</span>
+                            </div>
+                        }
+
+                        <div class="space-y-5">
+                            <!-- Name & Phone -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Họ tên <span class="text-red-500">*</span></label>
+                                    <div class="relative">
+                                        <i class="fas fa-user absolute left-4 top-3.5 text-gray-400"></i>
+                                        <input type="text" name="hoTen" value="@ViewBag.HoTen" placeholder="Tên người nhận" class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all font-medium" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Số điện thoại <span class="text-red-500">*</span></label>
+                                    <div class="relative">
+                                        <i class="fas fa-phone absolute left-4 top-3.5 text-gray-400"></i>
+                                        <input type="tel" name="soDienThoai" value="@(ViewBag.UserPhone ?? "")" placeholder="Số điện thoại" class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all font-medium" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Smart Address System -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Địa chỉ giao hàng <span class="text-red-500">*</span></label>
+                                    <button type="button" onclick="autoLocate()" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md transition-colors" id="btn-locate">
+                                        <i class="fas fa-location-arrow"></i> Định vị tôi
+                                    </button>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                                    <select id="province" class="bg-white border border-gray-200 text-gray-700 text-sm rounded-xl focus:ring-primary focus:border-primary block w-full p-3 font-medium" required>
+                                        <option value="">Tỉnh / Thành phố</option>
+                                    </select>
+                                    <select id="district" class="bg-white border border-gray-200 text-gray-700 text-sm rounded-xl focus:ring-primary focus:border-primary block w-full p-3 font-medium" required>
+                                        <option value="">Quận / Huyện</option>
+                                    </select>
+                                    <select id="ward" class="bg-white border border-gray-200 text-gray-700 text-sm rounded-xl focus:ring-primary focus:border-primary block w-full p-3 font-medium" required>
+                                        <option value="">Phường / Xã</option>
+                                    </select>
+                                </div>
+
+                                <!-- Detailed Address (Optional) -->
+                                <div class="relative">
+                                    <i class="fas fa-home absolute left-4 top-3.5 text-gray-400"></i>
+                                    <input type="text" id="detail_address" placeholder="Số nhà, tên đường (Không bắt buộc)" class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all text-sm">
+                                </div>
+                                
+                                <!-- Hidden Field for Final Address Submission -->
+                                <input type="hidden" name="diaChi" id="final_address" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Ghi chú (Tùy chọn)</label>
+                                <textarea name="ghiChu" rows="2" placeholder="Lời nhắn cho shipper..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition-all text-sm"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Payment Method -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-gray-900"></div>
+                        <h2 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                             <i class="fas fa-wallet text-gray-700"></i> Phương Thức Thanh Toán
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 gap-3">
+                            <!-- COD -->
+                            <label class="relative flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50 group has-[:checked]:border-primary has-[:checked]:bg-blue-50/50">
+                                <input type="radio" name="paymentMethod" value="COD" class="peer h-5 w-5 text-primary border-gray-300 focus:ring-primary" checked>
+                                <div class="ml-4">
+                                    <div class="font-bold text-gray-900 peer-checked:text-primary">Thanh Toán Khi Nhận Hàng (COD)</div>
+                                    <div class="text-xs text-gray-500 mt-1">Thanh toán tiền mặt cho shipper khi nhận hàng.</div>
+                                </div>
+                                <i class="fas fa-money-bill-wave text-2xl text-gray-300 absolute right-4 group-hover:text-primary peer-checked:text-primary transition-colors"></i>
+                            </label>
+                            
+                            <!-- Banking -->
+                            <label class="relative flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50 group has-[:checked]:border-primary has-[:checked]:bg-blue-50/50">
+                                <input type="radio" name="paymentMethod" value="Banking" class="peer h-5 w-5 text-primary border-gray-300 focus:ring-primary">
+                                <div class="ml-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="font-bold text-gray-900 peer-checked:text-primary">Chuyển Khoản Ngân Hàng (QR)</div>
+                                        <span class="bg-red-100 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Khuyên dùng</span>
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-1">Quét mã QR VietQR để thanh toán nhanh chóng & chính xác.</div>
+                                </div>
+                                <i class="fas fa-qrcode text-2xl text-gray-300 absolute right-4 group-hover:text-primary peer-checked:text-primary transition-colors"></i>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT: Order Summary -->
+                <div class="lg:w-1/3">
+                    <div class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 p-6 sticky top-24">
+                        <h3 class="text-lg font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">Đơn Hàng (@Model.Sum(x => x.SoLuong))</h3>
+                        
+                        <div class="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                            @foreach (var item in Model)
+                            {
+                                <div class="flex items-start gap-3 relative group">
+                                    <div class="w-16 h-16 rounded-lg bg-gray-50 border border-gray-200 overflow-hidden flex-shrink-0">
+                                        <img src="@(string.IsNullOrEmpty(item.AnhDaiDien) ? "/Content/no-image.png" : item.AnhDaiDien)" class="w-full h-full object-contain mix-blend-multiply">
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <h4 class="text-sm font-bold text-gray-900 line-clamp-2" title="@item.TenSanPham">@item.TenSanPham</h4>
+                                        <div class="flex justify-between items-center mt-1">
+                                            <span class="text-xs text-gray-500">SL: <span class="font-bold text-gray-800">@item.SoLuong</span></span>
+                                            <span class="text-sm font-bold text-primary">@item.ThanhTien.ToString("N0")₫</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        
+                        <!-- Coupon Code Section -->
+                        <div class="mb-4">
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Mã Giảm Giá</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="coupon-code" class="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Nhập mã giảm giá">
+                                <button type="button" onclick="applyCoupon()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-4 rounded-lg text-sm transition-colors" id="btn-apply-coupon">
+                                    Áp dụng
+                                </button>
+                            </div>
+                            <p id="coupon-message" class="text-xs mt-1 hidden"></p>
+                        </div>
+
+                        <!-- Calculations -->
+                        <div class="space-y-3 pt-4 border-t border-dashed border-gray-200 text-sm">
+                            <div class="flex justify-between text-gray-600">
+                                <span>Tạm tính</span>
+                                <span class="font-bold text-gray-900">@tongTien.ToString("N0")₫</span>
+                            </div>
+                            <div class="flex justify-between text-gray-600">
+                                <span>Phí vận chuyển</span>
+                                <span class="text-green-600 font-bold">Miễn phí</span>
+                            </div>
+                            
+                            <!-- Discount Row (Hidden by default or shown if session has discount) -->
+                            @{
+                                decimal discount = 0;
+                                if(Session["DiscountAmount"] != null) { discount = Convert.ToDecimal(Session["DiscountAmount"]); }
+                            }
+                            <div class="flex justify-between text-green-600 @(discount > 0 ? "" : "hidden")" id="discount-row">
+                                <span>Giảm giá</span>
+                                <span class="font-bold text-green-600" id="discount-amount">-@discount.ToString("N0")₫</span>
+                            </div>
+
+                            <!-- Separator -->
+                            <div class="border-t border-gray-200 my-2"></div>
+                            <div class="flex justify-between items-end">
+                                <span class="text-base font-bold text-gray-900">Tổng thanh toán</span>
+                                <span class="text-2xl font-extrabold text-[#d70018]" id="final-total">@( (tongTien - discount).ToString("N0") )₫</span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" onclick="prepareAddress()" class="w-full bg-gradient-to-r from-[#d70018] to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/30 mt-8 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 group">
+                            <span>ĐẶT HÀNG NGAY</span>
+                            <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+    <script>
+        // --- Smart Dropdowns Logic (Client-Side Data) ---
+        // Source: https://github.com/kenzouno1/DiaGioiHanhChinhVN
+        const DATA_URL = "https://raw.githubusercontent.com/kenzouno1/DiaGioiHanhChinhVN/master/data.json";
+        let locationData = [];
+
+        async function initLocationData() {
+            try {
+                const response = await axios.get(DATA_URL);
+                locationData = response.data;
+                renderOptions(document.getElementById('province'), locationData, 'Name', 'Id');
+            } catch (error) {
+                console.error("Error loading location data:", error);
+                alert("Không thể tải dữ liệu Tỉnh/Thành. Vui lòng kiểm tra kết nối mạng.");
+            }
+        }
+
+        function renderOptions(select, data, labelKey, valueKey) {
+            let html = '<option value="">' + select.options[0].text + '</option>';
+            if(data) {
+                data.forEach(item => {
+                    html += `<option value="${item[valueKey]}" data-name="${item[labelKey]}">${item[labelKey]}</option>`;
+                });
+            }
+            select.innerHTML = html;
+        }
+
+        // --- Event Listeners ---
+        const pSelect = document.getElementById('province');
+        const dSelect = document.getElementById('district');
+        const wSelect = document.getElementById('ward');
+
+        pSelect.addEventListener('change', function() {
+            dSelect.innerHTML = '<option value="">Quận / Huyện</option>';
+            wSelect.innerHTML = '<option value="">Phường / Xã</option>';
+            
+            if(this.value) {
+                const prov = locationData.find(x => x.Id === this.value);
+                if(prov && prov.Districts) {
+                    renderOptions(dSelect, prov.Districts, 'Name', 'Id');
+                }
+            }
+        });
+
+        dSelect.addEventListener('change', function() {
+            wSelect.innerHTML = '<option value="">Phường / Xã</option>';
+            
+            if(this.value) {
+                const prov = locationData.find(x => x.Id === pSelect.value);
+                if(prov) {
+                    const dist = prov.Districts.find(x => x.Id === this.value);
+                    if(dist && dist.Wards) {
+                        renderOptions(wSelect, dist.Wards, 'Name', 'Id');
+                    }
+                }
+            }
+        });
+
+        // --- Prepare Final Address ---
+        function prepareAddress() {
+            const detail = document.getElementById('detail_address').value;
+            const box_p = pSelect.options[pSelect.selectedIndex]?.dataset.name || "";
+            const box_d = dSelect.options[dSelect.selectedIndex]?.dataset.name || "";
+            const box_w = wSelect.options[wSelect.selectedIndex]?.dataset.name || "";
+            
+            if(!box_p || !box_d || !box_w) return;
+
+            const fullAddress = [detail, box_w, box_d, box_p].filter(Boolean).join(", ");
+            document.getElementById('final_address').value = fullAddress;
+        }
+
+        // --- Helper: String Normalization ---
+        function cleanName(str) {
+            if(!str) return "";
+            return str.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d").replace(/Đ/g, "D")
+                // Remove prefixes safely (Regex with word boundaries)
+                .replace(/\b(thanh pho|tinh|thi xa|quan|huyen|phuong|xa|thi tran|tp|tx|tt)\.?\s+/g, "") 
+                .replace(/[-\s]/g, "") // Remove spaces and dashes for compressed match
+                .trim();
+        }
+
+        // --- Auto Geolocation Logic (Data-Driven) ---
+        async function autoLocate() {
+            const btn = document.getElementById('btn-locate');
+            const originalHtml = btn.innerHTML;
+            
+            if (!navigator.geolocation) {
+                alert("Trình duyệt không hỗ trợ định vị.");
+                return;
+            }
+
+            if(locationData.length === 0) {
+                alert("Đang tải dữ liệu bản đồ... Vui lòng thử lại sau vài giây.");
+                return;
+            }
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tìm...';
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(async position => {
+                const { latitude, longitude } = position.coords;
+                try {
+                    // Reverse Geocode (Force Vietnamese)
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1&accept-language=vi`, {
+                        headers: { 'User-Agent': 'AntigravityEcommerce/1.0' }
+                    });
+                    const data = await res.json();
+                    
+                    if(data && data.address) {
+                         const addr = data.address;
+                         console.log("Found Address:", addr);
+                         
+                         // 1. Match Province
+                         const city = addr.city || addr.state || addr.province; 
+                         const foundProv = findItem(locationData, city);
+                         
+                         if(foundProv) {
+                             pSelect.value = foundProv.Id;
+                             
+                             // Manual Render Districts
+                             renderOptions(dSelect, foundProv.Districts, 'Name', 'Id');
+                             
+                             // 2. Match District
+                             const distName = addr.suburb || addr.district || addr.county || addr.town || addr.city_district;
+                             const foundDist = findItem(foundProv.Districts, distName);
+                             
+                             if(foundDist) {
+                                  dSelect.value = foundDist.Id;
+                                  
+                                  // Manual Render Wards
+                                  renderOptions(wSelect, foundDist.Wards, 'Name', 'Id');
+                                  
+                                  // 3. Match Ward
+                                  const wardName = addr.quarter || addr.neighbourhood || addr.village || addr.hamlet;
+                                  const foundWard = findItem(foundDist.Wards, wardName);
+                                  
+                                  if(foundWard) {
+                                      wSelect.value = foundWard.Id;
+                                  }
+                             }
+                         }
+                         
+                         // 4. Detail
+                         const street = addr.road || "";
+                         const num = addr.house_number || "";
+                         document.getElementById('detail_address').value = [num, street].filter(Boolean).join(" ");
+                    } else {
+                        alert("Không tìm thấy địa chỉ cụ thể nào.");
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert("Lỗi khi định vị: " + e.message);
+                } finally {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+            }, err => {
+                console.warn(err);
+                alert("Vui lòng cho phép truy cập vị trí.");
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            });
+        }
+
+        function findItem(list, targetName) {
+            if(!list || !targetName) return null;
+            const target = cleanName(targetName);
+            
+            // Priority 1: Exact Match
+            let match = list.find(x => cleanName(x.Name) === target);
+            if(match) return match;
+            
+            // Priority 2: Contains (Robust)
+            match = list.find(x => {
+                const current = cleanName(x.Name);
+                return current === target || current.includes(target) || target.includes(current); 
+            });
+            return match;
+        }
+
+        // --- Coupon Logic ---
+        function applyCoupon() {
+            var input = document.getElementById('coupon-code');
+            var btn = document.getElementById('btn-apply-coupon');
+            var msg = document.getElementById('coupon-message');
+            var code = input.value;
+
+            if(!code.trim()) {
+                msg.innerText = "Vui lòng nhập mã giảm giá";
+                msg.className = "text-xs mt-1 text-red-500 block";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Đang áp dụng...";
+            msg.className = "hidden";
+
+            var formData = new FormData();
+            formData.append('code', code);
+
+            fetch('/GioHang/ApplyCouponJSON', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerText = "Áp dụng";
+
+                if(data.success) {
+                    msg.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message;
+                    msg.className = "text-xs mt-1 text-green-600 font-bold block";
+                    
+                    // Update UI
+                    var row = document.getElementById('discount-row');
+                    var amountEl = document.getElementById('discount-amount');
+                    var totalEl = document.getElementById('final-total');
+
+                    row.classList.remove('hidden');
+                    amountEl.innerText = '-' + new Intl.NumberFormat('vi-VN').format(data.discountAmount) + 'đ';
+                    totalEl.innerText = new Intl.NumberFormat('vi-VN').format(data.newTotal) + 'đ';
+                } else {
+                    msg.innerHTML = '<i class="fas fa-times-circle"></i> ' + data.message;
+                    msg.className = "text-xs mt-1 text-red-500 font-bold block";
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                btn.disabled = false;
+                btn.innerText = "Áp dụng";
+                msg.innerText = "Có lỗi xảy ra, vui lòng thử lại";
+                msg.className = "text-xs mt-1 text-red-500 block";
+            });
+        }
+
+        // Init
+        initLocationData();
+        
+        // Form Submit
+        document.getElementById('checkout-form').addEventListener('submit', function(e) {
+             prepareAddress();
+             if(!document.getElementById('final_address').value) {
+                 e.preventDefault();
+                 alert("Vui lòng chọn đầy đủ Địa chỉ giao hàng!");
+             }
+        });
+    </script>
+}

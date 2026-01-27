@@ -1,0 +1,131 @@
+@model WebApplication3.Models.DonHang
+
+@{
+    ViewBag.Title = "Chi Tiết Đơn Hàng #" + Model.Id;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="bg-gray-50 min-h-screen py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Sidebar -->
+             <div class="w-full md:w-1/4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-24">
+                    <div class="p-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-center">
+                        <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl backdrop-blur-sm shadow-inner">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h5 class="font-bold text-lg truncate">@User.Identity.Name</h5>
+                        <p class="text-blue-100 text-xs">Thành viên thân thiết</p>
+                    </div>
+                    
+                    <nav class="p-4 space-y-2">
+                        <a href="@Url.Action("Index", "KhachHang")" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-50 hover:text-primary transition-colors">
+                            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600"><i class="fas fa-user-cog"></i></div>
+                            <span>Thông Tin Cá Nhân</span>
+                        </a>
+                        <a href="@Url.Action("DonHangCuaToi", "KhachHang")" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-50 text-blue-600 font-bold transition-colors">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center"><i class="fas fa-box"></i></div>
+                            <span>Lịch Sử Đơn Hàng</span>
+                        </a>
+                         <a href="@Url.Action("Index", "GioHang")" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-50 hover:text-primary transition-colors">
+                            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600"><i class="fas fa-shopping-cart"></i></div>
+                            <span>Giỏ Hàng Của Tôi</span>
+                        </a>
+                         <form action="@Url.Action("LogOff", "Account")" method="post" id="logoutFormClient">
+                            @Html.AntiForgeryToken()
+                             <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center"><i class="fas fa-sign-out-alt"></i></div>
+                                <span>Đăng Xuất</span>
+                            </button>
+                        </form>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="w-full md:w-3/4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <!-- Header -->
+                    <div class="p-6 md:p-8 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <div class="flex items-center gap-3 mb-1">
+                                <h2 class="text-2xl font-bold text-gray-900">Đơn Hàng #@Model.Id</h2>
+                                @if (Model.TrangThai <= 1) { <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">Chờ xác nhận</span> }
+                                else if (Model.TrangThai == 2) { <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">Đã xác nhận</span> }
+                                else if (Model.TrangThai == 3) { <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full">Đang giao</span> }
+                                else if (Model.TrangThai == 4) { <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">Hoàn thành</span> }
+                                else { <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full">Đã hủy</span> }
+                            </div>
+                            <p class="text-sm text-gray-500">Ngày đặt: @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <a href="@Url.Action("DonHangCuaToi")" class="text-gray-500 hover:text-gray-900 font-medium flex items-center gap-2 transition-colors">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+
+                    <!-- Info Grid -->
+                    <div class="p-6 md:p-8 bg-gray-50 grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h6 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                <i class="fas fa-map-marker-alt text-primary"></i> Thông Tin Người Nhận
+                            </h6>
+                            <div class="space-y-2 text-sm text-gray-600 bg-white p-4 rounded-xl shadow-sm">
+                                <p><span class="font-semibold w-24 inline-block">Họ tên:</span> @(Model.NguoiDung != null ? Model.NguoiDung.HoTen : "Khách hàng")</p>
+                                <p><span class="font-semibold w-24 inline-block">Địa chỉ:</span> @Model.DiaChiGiaoHang</p>
+                                <p><span class="font-semibold w-24 inline-block">Điện thoại:</span> @Model.SoDienThoai</p>
+                            </div>
+                        </div>
+                         <div>
+                            <h6 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                <i class="fas fa-sticky-note text-primary"></i> Ghi Chú Đơn Hàng
+                            </h6>
+                            <div class="text-sm text-gray-600 bg-white p-4 rounded-xl shadow-sm h-full">
+                                <p>@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có ghi chú" : Model.GhiChu)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Products Table -->
+                     <div class="p-6 md:p-8">
+                        <h6 class="font-bold text-gray-900 mb-4">Danh Sách Sản Phẩm</h6>
+                        <div class="overflow-x-auto rounded-xl border border-gray-100">
+                             <table class="w-full">
+                                <thead class="bg-gray-50 border-b border-gray-100">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase">Sản Phẩm</th>
+                                        <th class="px-6 py-4 text-right text-xs font-bold text-gray-500 uppercase">Đơn Giá</th>
+                                        <th class="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase">SL</th>
+                                        <th class="px-6 py-4 text-right text-xs font-bold text-gray-500 uppercase">Thành Tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    @foreach (var item in Model.ChiTietDonHangs)
+                                    {
+                                        <tr class="hover:bg-gray-50/50">
+                                            <td class="px-6 py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <img src="@(string.IsNullOrEmpty(item.SanPham.AnhDaiDien) ? "/Content/no-image.png" : item.SanPham.AnhDaiDien)" class="w-12 h-12 object-cover rounded-lg border border-gray-200">
+                                                    <span class="font-medium text-gray-900 line-clamp-2 max-w-xs">@item.SanPham.TenSanPham</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-right text-gray-600">@string.Format("{0:N0}", item.DonGia) đ</td>
+                                            <td class="px-6 py-4 text-center text-gray-900">@item.SoLuong</td>
+                                            <td class="px-6 py-4 text-right font-bold text-gray-900">@string.Format("{0:N0}", item.DonGia * item.SoLuong) đ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="bg-gray-50 border-t border-gray-100">
+                                    <tr>
+                                        <td colspan="3" class="px-6 py-4 text-right font-bold text-gray-600">Tổng Cộng:</td>
+                                        <td class="px-6 py-4 text-right font-extrabold text-xl text-red-600">@string.Format("{0:N0}", Model.TongTien) đ</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

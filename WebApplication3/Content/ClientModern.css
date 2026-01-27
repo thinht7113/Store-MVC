@@ -1,0 +1,237 @@
+/* ClientModern.css - Modern E-Commerce Design */
+:root {
+    --primary: #435ebe;
+    --primary-hover: #354a96;
+    --secondary: #6c757d;
+    --success: #198754;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --info: #0dcaf0;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --card-bg: #ffffff;
+    --body-bg: #f2f7ff;
+    --text-main: #25396f;
+    --text-muted: #a8aab0;
+    --border-radius: 0.75rem;
+    --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    --shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+}
+
+body {
+    background-color: var(--body-bg);
+    color: var(--text-main);
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar */
+.navbar {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    color: var(--primary) !important;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    font-weight: 600;
+    color: var(--text-main) !important;
+    transition: color 0.2s;
+}
+
+.nav-link:hover {
+    color: var(--primary) !important;
+}
+
+.navbar .form-control {
+    background: #f3f4f6;
+    border-radius: 2rem 0 0 2rem;
+    padding-left: 1.5rem;
+}
+
+.navbar .btn-primary {
+    border-radius: 0 2rem 2rem 0;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+/* Hero Carousel */
+.carousel-inner {
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.carousel-caption {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(5px);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    color: var(--text-main) !important;
+    bottom: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+/* Product Cards */
+.card-product {
+    border: none;
+    border-radius: var(--border-radius);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.card-product:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+}
+
+.card-product img {
+    transition: transform 0.3s ease;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.card-product:hover img {
+    transform: scale(1.05);
+}
+
+.card-product .card-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.card-product .card-title a {
+    color: var(--text-main);
+    transition: color 0.2s;
+}
+
+.card-product .card-title a:hover {
+    color: var(--primary);
+}
+
+.card-product .btn-outline-primary {
+    border-radius: 2rem;
+    font-weight: 600;
+}
+
+.card-product .btn-outline-primary:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Flash Sale */
+.flash-sale-card {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee0979 100%);
+    border-radius: var(--border-radius);
+    border: none;
+    box-shadow: var(--shadow-lg);
+    color: white;
+}
+
+.flash-sale-card .card-header .h3 {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.flash-sale-card #countdown {
+    color: #ee0979 !important;
+    box-shadow: var(--shadow);
+}
+
+/* Footer */
+footer {
+    background-color: #fff;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    padding-top: 4rem;
+    margin-top: auto;
+}
+
+footer h5 {
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 1.5rem;
+}
+
+footer a {
+    display: block;
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-bottom: 0.5rem;
+    transition: color 0.2s;
+}
+
+footer a:hover {
+    color: var(--primary);
+}
+
+footer .social-links a {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    background: #f3f4f6;
+    border-radius: 50%;
+    text-align: center;
+    margin-right: 0.5rem;
+    color: var(--text-main);
+}
+
+footer .social-links a:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* Utilities */
+.text-main {
+    color: var(--text-main) !important;
+}
+
+.bg-body {
+    background-color: var(--body-bg) !important;
+}
+
+.fw-bold {
+    font-weight: 700 !important;
+}
+
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+/* Filter Sidebar */
+.filter-card {
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-header {
+    font-weight: 700;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.filter-group {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.filter-group:last-child {
+    border-bottom: none;
+}
+
+.filter-title {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    display: block;
+}

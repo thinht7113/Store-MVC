@@ -1,0 +1,46 @@
+@model WebApplication3.Models.ApplicationUser
+
+@{
+    ViewBag.Title = "Cập Nhật Tài Khoản";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    bool isLocked = Model.LockoutEndDateUtc > DateTime.UtcNow;
+}
+
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Phân Quyền: @Model.Email</h6>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Id)
+                    @Html.HiddenFor(m => m.Email)
+
+                    <div class="mb-3">
+                        <label class="form-label">Họ Tên</label>
+                        <input type="text" class="form-control" value="@Model.HoTen" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Quyền Hạn (Role)</label>
+                        @Html.DropDownList("RoleName", (SelectList)ViewBag.Roles, "Chọn quyền...", new { @class = "form-control" })
+                        <small class="text-muted">Admin: Quản trị viên cao cấp | Editor: Nhân viên quản lý | Member: Khách hàng</small>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="LockoutEnabled" name="LockoutEnabled" value="true" @(isLocked ? "checked" : "")>
+                        <label class="form-check-label text-danger fw-bold" for="LockoutEnabled">Khóa Tài Khoản Này</label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Lưu Thay Đổi</button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">Quay Lại</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

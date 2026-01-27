@@ -1,0 +1,190 @@
+@{
+    var accessories = new[] {
+        new { text="Phụ kiện Apple", img="https://clickbuy.com.vn/uploads/images/icon/phu-kien-apple.png", alias="phu-kien-apple" },
+        new { text="Pin dự phòng", img="https://clickbuy.com.vn/uploads/images/icon/pin-du-phong.png", alias="pin-du-phong" },
+        new { text="Tai nghe", img="https://clickbuy.com.vn/uploads/images/icon/tai-nghe.png", alias="tai-nghe" },
+        new { text="Cáp, sạc", img="https://clickbuy.com.vn/uploads/images/icon/cap-sac.png", alias="cap-sac" },
+        new { text="Ốp lưng, bao da", img="https://clickbuy.com.vn/uploads/images/icon/op-lung.png", alias="op-lung-bao-da" },
+        new { text="Loa", img="https://clickbuy.com.vn/uploads/images/2024_02/loa.jpg", alias="loa" },
+        new { text="Dán màn hình", img="https://clickbuy.com.vn/uploads/images/icon/dan-man-hinh.png", alias="dan-man-hinh" },
+        new { text="Phụ kiện Laptop", img="https://clickbuy.com.vn/uploads/images/2024_02/laptop.jpg", alias="phu-kien-laptop" }
+    };
+    
+    var secondHandItems = new[] {
+        new { text="iPhone 15 series cũ", img="https://clickbuy.com.vn/uploads/pro/iphone-15-pro-max-cu-0223-zgyk-300x300-197422.jpg", alias="iphone-15-series-cu" },
+        new { text="iPhone 14 series cũ", img="https://clickbuy.com.vn/uploads/images/2024_02/14prm2.jpg", alias="iphone-14-series-cu" },
+        new { text="iPhone 13 series cũ", img="https://clickbuy.com.vn/uploads/images/icon/iphone-13-cu.png", alias="iphone-13-series-cu" },
+        new { text="iPhone 12 series cũ", img="https://clickbuy.com.vn/uploads/images/icon/iphone-12-cu.png", alias="iphone-12-series-cu" },
+        new { text="iPhone 11 series cũ", img="https://clickbuy.com.vn/uploads/images/2024_02/11prm.jpg", alias="iphone-11-series-cu" },
+        new { text="iPhone Xs Max", img="https://clickbuy.com.vn/uploads/images/2024_02/xsm.jpg", alias="iphone-xs-max-cu" },
+        new { text="iPad cũ", img="https://clickbuy.com.vn/uploads/images/icon/ipad-pro-cu.png", alias="ipad-cu" },
+        new { text="Samsung cũ", img="https://clickbuy.com.vn/uploads/images/icon/sam-sung-cu.png", alias="samsung-cu" }
+    };
+}
+
+<style>
+    /* Scoped Styles for Accessories Section */
+    .acc-container .phone {
+        margin-top: 50px;
+        line-height: 35px;
+        background: linear-gradient(to right, black, #3d3d3d);
+        color: white;
+        font-weight: bold;
+        border-radius: 10px;
+        text-align: center;
+        width: 250px; /* Adjusted width */
+        margin-right: auto;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        padding-left: 20px; /* Space for icon */
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .acc-container .phone::before {
+        background: url('/Content/Uploads/icon-big.png') no-repeat;
+        background-size: 100%;
+        content: '';
+        height: 69px;
+        position: absolute;
+        left: -10px; /* Slight adjustment for alignment */
+        top: -50px; /* Position above the bar */
+        width: 200px; /* Restored width for the decoration */
+        z-index: 1;
+        pointer-events: none; /* Prevent blocking clicks */
+    }
+
+    .acc-container .phone a {
+        text-decoration: none;
+        color: white;
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .list-category-accessory {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 2rem;
+    }
+
+    @@media (min-width: 640px) {
+        .list-category-accessory {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+    
+    @@media (min-width: 1024px) {
+        .list-category-accessory {
+            grid-template-columns: repeat(8, 1fr);
+        }
+    }
+
+    .list-category-accessory .accessory_item {
+        padding: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border: 1px solid rgba(255,255,255,0.5);
+        border-radius: 12px;
+        min-height: 140px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(5px);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .list-category-accessory .accessory_item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border-color: #d70018; /* Primary Red */
+    }
+
+    .list-category-accessory .accessory_item a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        text-decoration: none;
+        width: 100%;
+        height: 100%;
+    }
+
+    .list-category-accessory .accessory_item img {
+        height: 80px;
+        width: 80px;
+        object-fit: contain;
+        margin-bottom: 10px;
+        transition: transform 0.3s;
+    }
+    
+    .list-category-accessory .accessory_item:hover img {
+        transform: scale(1.1);
+    }
+
+    .list-category-accessory .accessory_item span {
+        transition: color 0.3s;
+        line-height: 1.2;
+    }
+
+    .list-category-accessory .accessory_item:hover span {
+        color: #d70018;
+    }
+    
+    .top-slogan {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        background: #f9fafb;
+        border-radius: 10px;
+        color: #d70018;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="acc-container mt-12 mb-8">
+    <!-- Accessories Section -->
+    <div class="phone">
+        <a href="javascript:void(0)">Danh mục phụ kiện</a>
+    </div>
+    
+    <div class="list-category-accessory">
+        @foreach(var item in accessories)
+        {
+            <div class="accessory_item">
+                <a href="@Url.Action("Index", "Products", new { alias = item.alias })" aria-label="@item.text" title="@item.text">
+                    <img src="@item.img" alt="@item.text">
+                    <span>@item.text</span>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Second Hand Section -->
+    <div class="phone">
+        <a href="javascript:void(0)">Danh mục hàng cũ</a>
+    </div>
+    
+    <div class="list-category-accessory">
+        @foreach(var item in secondHandItems)
+        {
+            <div class="accessory_item">
+                <a href="@Url.Action("Index", "Products", new { alias = item.alias })" aria-label="@item.text" title="@item.text">
+                    <img src="@item.img" alt="@item.text">
+                    <span>@item.text</span>
+                </a>
+            </div>
+        }
+    </div>
+    
+    <h3 class="top-slogan">Website bán hàng công nghệ uy tín hàng đầu Việt Nam</h3>
+</div>

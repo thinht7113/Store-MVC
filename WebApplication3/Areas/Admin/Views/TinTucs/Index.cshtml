@@ -1,0 +1,38 @@
+@model IEnumerable<WebApplication3.Models.TinTuc>
+
+@{
+    ViewBag.Title = "Quản Lý Tin Tức";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh Sách Tin Tức</h6>
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">Thêm Mới</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <tr>
+                    <th>Hình</th>
+                    <th>Tiêu Đề</th>
+                    <th>Ngày Tạo</th>
+                    <th>Hiển Thị</th>
+                    <th>Thao Tác</th>
+                </tr>
+                @foreach (var item in Model) {
+                <tr>
+                    <td><img src="@item.HinhAnh" style="width:50px;" /></td>
+                    <td>@item.TieuDe</td>
+                    <td>@item.NgayTao.ToShortDateString()</td>
+                    <td>@item.HienThi</td>
+                    <td>
+                        <a href="@Url.Action("Edit", new { id=item.Id })" class="btn btn-warning btn-sm">Sửa</a>
+                        <a href="@Url.Action("Delete", new { id=item.Id })" class="btn btn-danger btn-sm" onclick="return confirm('Xóa?')">Xóa</a>
+                    </td>
+                </tr>
+                }
+            </table>
+        </div>
+    </div>
+</div>

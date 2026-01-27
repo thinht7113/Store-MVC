@@ -1,0 +1,57 @@
+@model WebApplication3.Models.DanhMuc
+
+@{
+    ViewBag.Title = "Thêm Danh Mục";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Thông Tin Danh Mục</h6>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm()) 
+                {
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.TenDanhMuc, new { @class = "form-label fw-bold" })
+                        @Html.EditorFor(model => model.TenDanhMuc, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.TenDanhMuc, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.BiDanh, new { @class = "form-label fw-bold" })
+                        @Html.EditorFor(model => model.BiDanh, new { htmlAttributes = new { @class = "form-control" } })
+                        <div class="form-text">Để trống sẽ tự động tạo từ tên danh mục.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.DanhMucChaId, "Danh Mục Cha", new { @class = "form-label fw-bold" })
+                        @Html.DropDownList("DanhMucChaId", null, "--- Chọn Danh Mục Cha (Nếu có) ---", htmlAttributes: new { @class = "form-select" })
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(model => model.ThuTu, new { @class = "form-label fw-bold" })
+                            @Html.EditorFor(model => model.ThuTu, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                        </div>
+                        <div class="col-md-6 mb-3 d-flex align-items-end">
+                            <div class="form-check">
+                                @Html.EditorFor(model => model.TrangThai, new { htmlAttributes = new { @class = "form-check-input" } })
+                                @Html.LabelFor(model => model.TrangThai, new { @class = "form-check-label fw-bold" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Lưu Lại</button>
+                        <a href="@Url.Action("Index")" class="btn btn-light">Hủy Bỏ</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

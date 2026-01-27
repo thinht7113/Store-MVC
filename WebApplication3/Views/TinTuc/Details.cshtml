@@ -1,0 +1,60 @@
+@model WebApplication3.Models.TinTuc
+
+@{
+    ViewBag.Title = Model.TieuDe;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="bg-white py-12" style="min-height: 60vh;">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <article class="prose lg:prose-xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-4 leading-tight">@Model.TieuDe</h1>
+            
+            <div class="flex items-center text-sm text-gray-500 mb-8 border-b border-gray-100 pb-4">
+                <i class="far fa-calendar-alt mr-2"></i> @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.HinhAnh))
+            {
+                <img src="@Model.HinhAnh" class="w-full rounded-lg shadow-md mb-8" alt="@Model.TieuDe" />
+            }
+            
+            <div class="font-medium text-gray-600 text-lg mb-8 italic border-l-4 border-primary pl-4 bg-gray-50 py-2">
+                @Model.TomTat
+            </div>
+            
+            <div class="news-content text-gray-800 leading-relaxed space-y-4">
+                @Html.Raw(Model.NoiDung)
+            </div>
+        </article>
+
+        <div class="mt-12 pt-8 border-t border-gray-200">
+            <a href="@Url.Action("Index")" class="inline-flex items-center text-primary font-bold hover:underline">
+                <i class="fas fa-arrow-left mr-2"></i> Xem các tin khác
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Content styling for HTML injected content */
+    .news-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+    .news-content h2, .news-content h3 {
+        font-weight: bold;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        color: #1a202c;
+    }
+    .news-content p {
+        margin-bottom: 1rem;
+    }
+    .news-content ul, .news-content ol {
+        margin-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+</style

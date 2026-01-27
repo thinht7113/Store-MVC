@@ -1,0 +1,213 @@
+@model IEnumerable<WebApplication3.Models.SanPham>
+
+@{
+    ViewBag.Title = "Cửa Hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var categories = ViewBag.Categories as List<WebApplication3.Models.DanhMuc>;
+}
+
+<!-- Minimal Header / Breadcrumb -->
+<div class="border-b border-gray-200 mb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex items-center gap-2 text-sm text-gray-500 uppercase tracking-wide">
+            <a href="/" class="hover:text-black transition-colors">Trang Chủ</a>
+            <span class="text-gray-300">/</span>
+            <span class="text-black font-bold">Sản Phẩm</span>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="flex flex-col lg:flex-row gap-12">
+        <!-- Sidebar Filter (Swann Style) -->
+        <div class="w-full lg:w-1/5 flex-shrink-0 space-y-8">
+            <!-- Categories -->
+            <div>
+                <h3 class="text-base font-bold text-black uppercase tracking-wider mb-6 pb-2 border-b-2 border-black inline-block">
+                    Danh Mục Sản Phẩm
+                </h3>
+                
+                <ul class="space-y-4">
+                     <li class="border-b border-black pb-2">
+                        <a href="@Url.Action("Index", "Products")" onclick="return loadProducts(this.href)" class="block text-sm uppercase tracking-wide transition-all duration-300 hover:translate-x-2 @(ViewBag.CategoryId == null ? "text-black font-bold" : "text-gray-500 hover:text-black")">
+                            Tất cả
+                        </a>
+                    </li>
+                    @if (categories != null)
+                    {
+                        var roots = categories.Where(c => c.DanhMucChaId == null).OrderBy(c => c.ThuTu).ToList();
+                        foreach (var cat in roots)
+                        {
+                            var children = categories.Where(c => c.DanhMucChaId == cat.Id).OrderBy(c => c.ThuTu).ToList();
+                            var hasChildren = children.Any();
+                            var isActive = ViewBag.CategoryId == cat.Id;
+                            var isChildActive = children.Any(c => ViewBag.CategoryId == c.Id);
+
+                            <li x-data="{ expanded: @(isChildActive.ToString().ToLower()) }">
+                                <div class="flex items-center justify-between group border-b border-black pb-2">
+                                    <a href="@Url.Action("Index", "Products", new { category = cat.Id })" onclick="return loadProducts(this.href)" class="block flex-grow text-sm uppercase tracking-wide transition-all duration-300 hover:translate-x-2 @((isActive || isChildActive) ? "text-black font-bold" : "text-gray-500 hover:text-black")">
+                                        @cat.TenDanhMuc
+                                    </a>
+                                    
+                                    @if (hasChildren)
+                                    {
+                                        <button type="button" @@click="expanded = !expanded" class="p-1 focus:outline-none text-gray-400 hover:text-black transition-colors">
+                                            <i class="fas fa-chevron-right text-xs transition-transform duration-300" :class="expanded ? 'rotate-90' : ''"></i>
+                                        </button>
+                                    }
+                                </div>
+
+                                @if (hasChildren)
+                                {
+                                    <ul x-show="expanded" x-collapse.duration.800ms class="mt-2 text-gray-500 space-y-2">
+                                        @foreach (var child in children)
+                                        {
+                                            var isChildItemActive = ViewBag.CategoryId == child.Id;
+                                            <li class="border-b border-black pb-2">
+                                                 <a href="@Url.Action("Index", "Products", new { category = child.Id })" onclick="return loadProducts(this.href)" class="block text-sm uppercase tracking-wide transition-all duration-300 hover:translate-x-2 pl-4 @(isChildItemActive ? "text-black font-bold" : "hover:text-black")">
+                                                    @child.TenDanhMuc
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+
+            <!-- Filters Section -->
+            <div>
+                 <form action="@Url.Action("Index", "Products")" method="get" class="space-y-6">
+                     @if(ViewBag.CategoryId != null) { <input type="hidden" name="category" value="@ViewBag.CategoryId"> }
+                     @if(Request["sort"] != null) { <input type="hidden" name="sort" value="@Request["sort"]"> }
+                     
+                     <!-- Status Filters -->
+                     <div>
+                         <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Tình Trạng</h3>
+                         <div class="space-y-2">
+                             <label class="flex items-center gap-2 cursor-pointer group">
+                                 <input type="checkbox" name="inStock" value="true" class="rounded border-gray-300 text-black focus:ring-black" @(ViewBag.InStock == true ? "checked" : "")>
+                                 <span class="text-sm text-gray-600 group-hover:text-black transition-colors">Còn hàng</span>
+                             </label>
+                             <label class="flex items-center gap-2 cursor-pointer group">
+                                 <input type="checkbox" name="isNew" value="true" class="rounded border-gray-300 text-black focus:ring-black" @(ViewBag.IsNew == true ? "checked" : "")>
+                                 <span class="text-sm text-gray-600 group-hover:text-black transition-colors">Sản phẩm mới</span>
+                             </label>
+                             <label class="flex items-center gap-2 cursor-pointer group">
+                                 <input type="checkbox" name="isBestSeller" value="true" class="rounded border-gray-300 text-black focus:ring-black" @(ViewBag.IsBestSeller == true ? "checked" : "")>
+                                 <span class="text-sm text-gray-600 group-hover:text-black transition-colors">Bán chạy</span>
+                             </label>
+                             <label class="flex items-center gap-2 cursor-pointer group">
+                                 <input type="checkbox" name="isFlashSale" value="true" class="rounded border-gray-300 text-black focus:ring-black" @(ViewBag.IsFlashSale == true ? "checked" : "")>
+                                 <span class="text-sm text-gray-600 group-hover:text-black transition-colors">Đang giảm giá</span>
+                             </label>
+                         </div>
+                     </div>
+
+                     <!-- Price Range Slider -->
+                     <div x-data="{ 
+                          minprice: @(ViewBag.MinPrice ?? 0), 
+                          maxprice: @(ViewBag.MaxPrice ?? 50000000), 
+                          min: 0, 
+                          max: 50000000,
+                          minthumb: 0,
+                          maxthumb: 0, 
+                          mintrigger() { 
+                              this.minprice = Math.min(this.minprice, this.maxprice - 500000); 
+                              this.minthumb = ((this.minprice - this.min) / (this.max - this.min)) * 100;
+                          }, 
+                          maxtrigger() { 
+                              this.maxprice = Math.max(this.maxprice, this.minprice + 500000); 
+                              this.maxthumb = 100 - (((this.maxprice - this.min) / (this.max - this.min)) * 100);
+                          } 
+                      }" 
+                      x-init="mintrigger(); maxtrigger()"
+                      class="relative w-full max-w-xl">
+                         <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Khoảng Giá</h3>
+                         
+                         <div>
+                             <style>
+                                 input[type=range]::-webkit-slider-thumb {
+                                     pointer-events: all;
+                                     width: 24px;
+                                     height: 24px;
+                                     -webkit-appearance: none;
+                                     pointer-events: auto;
+                                     cursor: pointer;
+                                 }
+                             </style>
+                             <input type="range" step="100000" x-bind:min="min" x-bind:max="max" x-on:input="mintrigger" x-model="minprice" class="absolute pointer-events-none appearance-none z-20 h-2 w-full opacity-0 cursor-pointer">
+                             <input type="range" step="100000" x-bind:min="min" x-bind:max="max" x-on:input="maxtrigger" x-model="maxprice" class="absolute pointer-events-none appearance-none z-20 h-2 w-full opacity-0 cursor-pointer">
+                             
+                             <div class="relative z-10 h-2">
+                                 <div class="absolute z-10 left-0 right-0 bottom-0 top-0 rounded-md bg-gray-200"></div>
+                                 <div class="absolute z-20 top-0 bottom-0 rounded-md bg-black" x-bind:style="'right:'+maxthumb+'%; left:'+minthumb+'%'"></div>
+                                 <div class="absolute z-30 w-4 h-4 top-0 left-0 bg-black rounded-full -mt-1 -ml-2 select-none pointer-events-none shadow-md transition-transform" x-bind:style="'left: '+minthumb+'%'"></div>
+                                 <div class="absolute z-30 w-4 h-4 top-0 right-0 bg-black rounded-full -mt-1 -mr-2 select-none pointer-events-none shadow-md transition-transform" x-bind:style="'right: '+maxthumb+'%'"></div>
+                             </div>
+                             
+                             <div class="flex items-center justify-between pt-5 space-x-4 text-sm text-gray-700">
+                                 <div class="flex items-center">
+                                      <span x-text="new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(minprice)"></span>
+                                      <input type="hidden" name="minPrice" x-model="minprice">
+                                 </div>
+                                 <div class="flex items-center">
+                                      <span x-text="new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(maxprice)"></span>
+                                      <input type="hidden" name="maxPrice" x-model="maxprice">
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+                     
+                     <button type="submit" class="w-full bg-black text-white font-bold py-3 text-xs uppercase tracking-widest hover:bg-gray-800 transition-colors shadow-sm">
+                         Áp dụng bộ lọc
+                     </button>
+                 </form>
+            </div>
+            
+        </div>
+
+        <!-- Product Grid -->
+        <div class="flex-1" id="product-list-container">
+             @{ Html.RenderPartial("_ProductList", Model); }
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadProducts(url) {
+        if (!url) return false;
+
+        // Show loading state (optional)
+        document.getElementById('product-list-container').style.opacity = '0.5';
+
+        fetch(url, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('product-list-container').innerHTML = html;
+            document.getElementById('product-list-container').style.opacity = '1';
+            
+            // Update URL in browser bar
+            window.history.pushState({path: url}, '', url);
+        })
+        .catch(error => {
+            console.error('Error loading products:', error);
+            document.getElementById('product-list-container').style.opacity = '1';
+        });
+
+        return false; // Prevent default link behavior
+    }
+
+    // Handle back/forward browser buttons
+    window.onpopstate = function(event) {
+        if (event.state) {
+            loadProducts(document.location.href);
+        }
+    };
+</script>

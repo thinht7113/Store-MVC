@@ -1,0 +1,220 @@
+<style>
+    /* Chat Widget Styles */
+    #chat-widget-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        font-family: 'Inter', sans-serif;
+    }
+
+    #chat-bubble {
+        width: 60px;
+        height: 60px;
+        background: #2563eb;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 28px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    #chat-bubble:hover {
+        transform: scale(1.1);
+    }
+
+    #chat-window {
+        display: none;
+        width: 350px;
+        height: 450px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 5px 40px rgba(0,0,0,0.16);
+        flex-direction: column;
+        overflow: hidden;
+        position: absolute;
+        bottom: 80px;
+        right: 0;
+        border: 1px solid #f0f0f0;
+    }
+
+    .chat-header {
+        background: #2563eb;
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chat-body {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .chat-footer {
+        padding: 15px;
+        background: white;
+        border-top: 1px solid #edf2f7;
+        display: flex;
+        gap: 10px;
+    }
+
+    .chat-input {
+        flex: 1;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 8px 15px;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .btn-send {
+        background: #2563eb;
+        color: white;
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-send:hover { background: #1d4ed8; }
+
+    /* Messages */
+    .msg {
+        max-width: 80%;
+        padding: 10px 15px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.4;
+        position: relative;
+        word-wrap: break-word;
+    }
+
+    .msg-sent {
+        align-self: flex-end;
+        background: #2563eb;
+        color: white;
+        border-bottom-right-radius: 2px;
+    }
+
+    .msg-received {
+        align-self: flex-start;
+        background: white;
+        color: #1e293b;
+        border: 1px solid #e2e8f0;
+        border-bottom-left-radius: 2px;
+    }
+
+    .msg-time {
+        font-size: 10px;
+        opacity: 0.7;
+        margin-top: 4px;
+        display: block;
+        text-align: right;
+    }
+</style>
+
+<div id="chat-widget-container">
+    <!-- Bubble -->
+    <div id="chat-bubble" onclick="toggleChat()">
+        <i class="fas fa-comment-dots"></i>
+    </div>
+
+    <!-- Window -->
+    <div id="chat-window">
+        <div class="chat-header">
+            <div>
+                <h5 class="m-0 font-bold" style="font-weight: 700;">Hỗ Trợ Trực Tuyến</h5>
+                <small class="opacity-75">Chúng tôi luôn sẵn sàng!</small>
+            </div>
+            <button onclick="toggleChat()" style="background:none;border:none;color:white;cursor:pointer;"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="chat-body" id="chat-messages">
+            <div class="text-center text-muted small mt-2">Đội ngũ hỗ trợ sẽ phản hồi sớm nhất!</div>
+        </div>
+
+        <div class="chat-footer">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Nhập tin nhắn..." onkeypress="handleEnter(event)">
+            <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- SignalR Scripts -->
+<script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
+<script src="@Url.Content("~/signalr/hubs")"></script>
+
+<script>
+    var chatHub = $.connection.chatHub;
+    var isConnected = false;
+
+    // Receive Reply
+    chatHub.client.receiveReply = function (message, time) {
+        appendMessage(message, 'received', time);
+        playAudio();
+    };
+
+    // Start Connection
+    $.connection.hub.start().done(function () {
+        isConnected = true;
+        console.log("SignalR Connected!");
+    }).fail(function(){ console.log("Could not connect"); });
+
+    function toggleChat() {
+        var window = document.getElementById('chat-window');
+        if (window.style.display === 'flex') {
+            window.style.display = 'none';
+        } else {
+            window.style.display = 'flex';
+            document.getElementById('chat-input').focus();
+        }
+    }
+
+    function sendMessage() {
+        var input = document.getElementById('chat-input');
+        var msg = input.value;
+        if (!msg.trim()) return;
+
+        if (isConnected) {
+            var name = "Khách Hàng"; // Or get from auth if logged in
+            chatHub.server.sendMessage(name, msg);
+            appendMessage(msg, 'sent', new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}));
+            input.value = '';
+        } else {
+            alert('Mất kết nối tới máy chủ!');
+        }
+    }
+
+    function appendMessage(msg, type, time) {
+        var div = document.createElement('div');
+        div.className = 'msg msg-' + type;
+        div.innerHTML = msg + '<span class="msg-time">' + time + '</span>';
+        var body = document.getElementById('chat-messages');
+        body.appendChild(div);
+        body.scrollTop = body.scrollHeight;
+    }
+
+    function handleEnter(e) {
+        if(e.keyCode === 13) sendMessage();
+    }
+    
+    function playAudio() {
+        // Optional: Play notification sound
+    }
+</script>

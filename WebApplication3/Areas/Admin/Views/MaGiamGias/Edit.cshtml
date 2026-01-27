@@ -1,0 +1,64 @@
+@model WebApplication3.Models.MaGiamGia
+
+@{
+    ViewBag.Title = "Cập Nhật Mã Giảm Giá";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Cập Nhật Mã: @Model.MaCode</h1>
+    <a href="@Url.Action("Index")" class="btn btn-secondary shadow-sm"><i class="fas fa-arrow-left fa-sm text-white-50 me-1"></i>Quay Lại</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Chỉnh Sửa Thông Tin</h6>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm()) 
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model => model.Id)
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mã Code <span class="text-danger">*</span></label>
+                        @Html.EditorFor(model => model.MaCode, new { htmlAttributes = new { @class = "form-control text-uppercase" } })
+                        @Html.ValidationMessageFor(model => model.MaCode, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Số Tiền Giảm <span class="text-danger">*</span></label>
+                            @Html.EditorFor(model => model.SoTienGiam, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                            @Html.ValidationMessageFor(model => model.SoTienGiam, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                             <label class="form-label fw-bold">Số Lượng <span class="text-danger">*</span></label>
+                            @Html.EditorFor(model => model.SoLuong, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                            @Html.ValidationMessageFor(model => model.SoLuong, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Hạn Sử Dụng</label>
+                        @Html.TextBoxFor(model => model.HanSuDung, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                         @Html.ValidationMessageFor(model => model.HanSuDung, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                             @Html.CheckBoxFor(model => model.KichHoat, new { @class = "form-check-input" })
+                             <label class="form-check-label" for="KichHoat">Đang hoạt động</label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Lưu Thay Đổi</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,69 @@
+@using WebApplication3.Models
+@model List<SanPham>
+
+@{
+    if(Model != null && Model.Any())
+    {
+        foreach(var item in Model)
+        {
+            var sold = item.ChiTietDonHangs != null ? item.ChiTietDonHangs.Sum(c => c.SoLuong) : 0;
+            var total = sold + item.SoLuong;
+            var percent = total > 0 ? (int)((double)sold / total * 100) : 0;
+
+            <!-- Swiper Slide -->
+            <div class="swiper-slide h-auto py-2"> <!-- Added py-2 for shadow clearance -->
+                <div class="bg-white rounded-2xl p-3 cursor-pointer group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 h-full flex flex-col relative border border-gray-100" onclick="window.location.href='@Url.Action("Details", "Products", new { id = item.Id })'">
+                    
+                    <!-- Discount Badge (Top Right) -->
+                    @if(item.GiaFlashSale.HasValue && item.Gia > item.GiaFlashSale) {
+                        <div class="absolute top-2 right-2 bg-yellow-400 text-[#d70018] font-black text-xs px-2 py-1 rounded-md shadow-sm z-10">
+                            -@((int)((1 - item.GiaFlashSale.Value/item.Gia)*100))%
+                        </div>
+                    }
+
+                    <!-- Top Badge (Top Left) -->
+                    <div class="absolute top-0 left-0">
+                         <div class="bg-[#d70018] text-white text-[10px] font-bold px-3 py-1 rounded-tl-xl rounded-br-xl shadow-sm flex items-center gap-1">
+                            <i class="fas fa-crown text-yellow-300"></i> TOP DEAL
+                        </div>
+                    </div>
+
+                    <!-- Image Container -->
+                    <div class="relative aspect-square mb-4 overflow-hidden rounded-xl p-2">
+                        <img src="@item.AnhDaiDien" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 will-change-transform" loading="lazy" alt="@item.TenSanPham">
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="flex-1 flex flex-col">
+                        <!-- Name -->
+                        <h4 class="text-sm text-gray-800 font-semibold mb-2 line-clamp-2 min-h-[40px] group-hover:text-[#d70018] transition-colors" title="@item.TenSanPham">@item.TenSanPham</h4>
+                        
+                        <!-- Price -->
+                        <div class="mt-auto">
+                            <div class="flex flex-col mb-3">
+                                <div class="text-[#d70018] font-bold text-lg leading-none mb-1">@string.Format("{0:N0}", item.GiaFlashSale ?? item.Gia)đ</div>
+                                <div class="text-xs text-gray-400 line-through">@string.Format("{0:N0}", item.Gia)đ</div>
+                            </div>
+                            
+                            <!-- Sold Progress Bar -->
+                            <div class="relative w-full h-5 bg-pink-100 rounded-full overflow-hidden">
+                                <!-- Fire Icon Absolute Left -->
+                                <div class="absolute left-1 top-1/2 -translate-y-1/2 text-[#d70018] z-20 text-[10px]">
+                                    <i class="fas fa-fire animate-pulse"></i>
+                                </div>
+                                
+                                <!-- Bar -->
+                                <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-[#ff424e] to-[#d70018]" style="width: @(Math.Max(percent, 10))%"></div>
+                                
+                                <!-- Label -->
+                                <div class="absolute inset-0 flex items-center justify-center text-[10px] text-white font-bold uppercase z-10 drop-shadow-sm">
+                                    @(percent > 90 ? "Sắp hết hàng" : $"Đã bán {sold}")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}

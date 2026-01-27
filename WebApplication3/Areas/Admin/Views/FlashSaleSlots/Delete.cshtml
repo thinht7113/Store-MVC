@@ -1,0 +1,33 @@
+@model WebApplication3.Models.FlashSaleSlot
+@{ ViewBag.Title = "Xóa Khung Giờ"; Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; }
+
+<div class="card shadow mb-4 border-left-danger">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-danger">Xác Nhận Xóa: @Model.Description</h6>
+    </div>
+    <div class="card-body">
+        <h4 class="small font-weight-bold">Bạn có chắc chắn muốn xóa khung giờ này không?</h4>
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> Hành động này sẽ xóa khung giờ và gỡ bỏ trạng thái Flash Sale của tất cả sản phẩm trong khung giờ này.
+        </div>
+        
+        <dl class="row">
+            <dt class="col-sm-3">Mô tả</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+
+            <dt class="col-sm-3">Bắt đầu</dt>
+            <dd class="col-sm-9">@Model.StartTime.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Kết thúc</dt>
+            <dd class="col-sm-9">@Model.EndTime.ToString("dd/MM/yyyy HH:mm")</dd>
+        </dl>
+
+        @using (Html.BeginForm()) {
+            @Html.AntiForgeryToken()
+            <div class="form-actions no-color mt-3">
+                <input type="submit" value="Xác nhận Xóa" class="btn btn-danger" /> 
+                <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy bỏ</a>
+            </div>
+        }
+    </div>
+</div>

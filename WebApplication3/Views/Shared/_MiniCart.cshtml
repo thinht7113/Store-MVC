@@ -1,0 +1,66 @@
+@model List<WebApplication3.Models.CartItem>
+
+<div class="flex flex-col h-full">
+    <!-- Header -->
+    <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+        <h2 class="text-lg font-bold text-gray-800">Giỏ Hàng (@Model.Sum(x => x.SoLuong))</h2>
+        <button x-on:click="openCart = false" class="text-gray-500 hover:text-red-500 transition-colors">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="flex flex-col items-center justify-center h-full text-center text-gray-400">
+                <i class="fas fa-shopping-cart text-4xl mb-3 opacity-20"></i>
+                <p>Giỏ hàng của bạn đang trống</p>
+                <button x-on:click="openCart = false" class="mt-4 px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-red-700 transition-colors">
+                    Tiếp tục mua sắm
+                </button>
+            </div>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <div class="flex gap-3 relative group">
+                    <div class="w-20 h-20 bg-white border border-gray-100 rounded-lg flex items-center justify-center p-1">
+                        <img src="@(string.IsNullOrEmpty(item.AnhDaiDien) ? "/Content/no-image.png" : item.AnhDaiDien)" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-sm font-medium text-gray-800 line-clamp-2 mb-1"><a href="@Url.Action("Details", "Products", new { id = item.SanPhamId })" class="hover:text-primary">@item.TenSanPham</a></h3>
+                        <div class="flex items-center justify-between mt-2">
+                             
+                             <div class="flex items-center border border-gray-200 rounded-lg h-7 bg-white">
+                                 <button class="w-6 h-full text-gray-500 hover:text-primary focus:outline-none flex items-center justify-center text-xs" type="button" onclick="updateQuantity(@item.SanPhamId, -1)">-</button>
+                                 <input type="number" id="mini-qty-@item.SanPhamId" value="@item.SoLuong" min="1" class="w-8 h-full text-center font-bold text-gray-900 border-none focus:ring-0 p-0 text-xs appearance-none bg-transparent" readonly>
+                                 <button class="w-6 h-full text-gray-500 hover:text-primary focus:outline-none flex items-center justify-center text-xs" type="button" onclick="updateQuantity(@item.SanPhamId, 1)">+</button>
+                             </div>
+
+                            <span class="text-[#d70018] font-bold text-sm" id="mini-total-@item.SanPhamId">@item.ThanhTien.ToString("N0")₫</span>
+                        </div>
+                        <button onclick="updateQuantity(@item.SanPhamId, -@item.SoLuong)" class="absolute top-0 right-0 text-gray-300 hover:text-red-500 p-1 transition-colors text-xs" title="Xóa">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Footer -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <div class="flex justify-between items-end mb-4">
+                <span class="text-gray-600 font-medium">Tổng tiền:</span>
+                <span class="text-xl font-bold text-[#d70018]" id="mini-cart-total">@Model.Sum(x => x.ThanhTien).ToString("N0")₫</span>
+            </div>
+            <a href="@Url.Action("ThanhToan", "GioHang")" class="block w-full bg-[#d70018] text-white text-center py-3 rounded-xl font-bold hover:bg-red-700 transition-colors shadow-lg hover:shadow-red-500/30">
+                Thanh Toán Ngay <i class="fas fa-arrow-right ml-1 text-xs"></i>
+            </a>
+        </div>
+    }
+</div>

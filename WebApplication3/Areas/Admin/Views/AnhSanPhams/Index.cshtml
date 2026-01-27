@@ -1,0 +1,67 @@
+@model IEnumerable<WebApplication3.Models.AnhSanPham>
+
+@{
+    ViewBag.Title = "Quản Lý Ảnh Sản Phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Thư Viện Ảnh: @ViewBag.TenSanPham</h1>
+    <a href="@Url.Action("Index", "SanPhams")" class="btn btn-outline-secondary shadow-sm"><i class="fas fa-arrow-left"></i> Quay lại DS Sản Phẩm</a>
+</div>
+
+<div class="row">
+    <!-- Add New Image Form -->
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Thêm Ảnh Mới</h6>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Create", "AnhSanPhams", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="sanPhamId" value="@ViewBag.SanPhamId" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label">URL Hình Ảnh</label>
+                        <input type="text" name="url" class="form-control" placeholder="https://..." required />
+                        <small class="text-muted">Nhập đường dẫn ảnh từ v.d: placehold.co, imgur...</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-plus me-2"></i>Thêm Ngay</button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Image List -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Danh Sách Ảnh</h6>
+            </div>
+            <div class="card-body">
+                <div class="row row-cols-1 row-cols-md-3 g-4">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col">
+                            <div class="card h-100">
+                                <img src="@item.DuongDan" class="card-img-top" alt="Product Image" style="height: 150px; object-fit: cover;">
+                                <div class="card-body text-center">
+                                    <a href="@Url.Action("Delete", new { id = item.Id })" class="btn btn-danger btn-sm" onclick="return confirm('Xóa ảnh này?');"><i class="fas fa-trash"></i> Xóa</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <div class="col-12 text-center text-muted py-5">
+                            Chưa có ảnh phụ nào.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

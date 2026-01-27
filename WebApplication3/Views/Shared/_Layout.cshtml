@@ -1,0 +1,818 @@
+@using WebApplication3.Helpers
+@{
+    var config = ConfigHelper.GetConfig();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - @config.TenWebsite</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <!-- Alpine.js -->
+    <script defer src="@("https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js")"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Vue.js (Development Version for now) -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563eb',     // Blue 600
+                        secondary: '#475569',   // Slate 600
+                        dark: '#0f172a',        // Slate 900
+                        light: '#f8fafc',       // Slate 50
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif;
+            background-image: url('/Content/Uploads/Background/bg-body.png');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+    
+    <!-- Maintain Bootstrap for Legacy Views (Will be removed later) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-transparent text-slate-800 flex flex-col min-h-screen" x-data="{ openCart: false }">
+    <canvas id="canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></canvas>
+    
+    <!-- Header -->
+    <header class="fixed w-full top-0 z-50 glass-nav border-b border-gray-200 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="@Url.Action("Index", "Home")" class="text-2xl font-bold text-primary flex items-center gap-2">
+                        <span>@config.TenWebsite</span>
+                    </a>
+                </div>
+
+                <nav class="hidden md:flex items-center space-x-2">
+                    @{
+                        string currentController = ViewContext.RouteData.Values["controller"].ToString();
+                        string currentAction = ViewContext.RouteData.Values["action"].ToString();
+                        
+                        var linkStyle = "flex items-center gap-2 text-gray-700 hover:text-[#d70018] font-bold px-3 py-2 text-sm transition-colors rounded-lg hover:bg-red-50 relative group";
+                        var activeStyle = "text-[#d70018] bg-red-50";
+                    }
+
+                    <!-- Trang Chủ -->
+                    <a href="@Url.Action("Index", "Home")" class="@linkStyle @(currentController == "Home" && currentAction == "Index" ? activeStyle : "")">
+                        <span>Trang Chủ</span>
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#d70018] transform scale-x-0 transition-transform duration-300 group-hover:scale-x-100"></span>
+                    </a>
+
+                    <!-- Sản Phẩm -->
+                    <a href="@Url.Action("Index", "Products")" class="@linkStyle @(currentController == "Products" ? activeStyle : "")">
+                        <span>Sản Phẩm</span>
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#d70018] transform scale-x-0 transition-transform duration-300 group-hover:scale-x-100"></span>
+                    </a>
+
+                    <!-- Giới Thiệu -->
+                    <!-- Tin Tức -->
+                    <a href="@Url.Action("Index", "TinTuc")" class="@linkStyle @(currentController == "TinTuc" ? activeStyle : "")">
+                        <span>Tin Tức</span>
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#d70018] transform scale-x-0 transition-transform duration-300 group-hover:scale-x-100"></span>
+                    </a>
+
+                    <!-- Liên Hệ -->
+                    <a href="@Url.Action("LienHe", "Home")" class="@linkStyle @(currentController == "Home" && currentAction == "LienHe" ? activeStyle : "")">
+                        <span>Liên Hệ</span>
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#d70018] transform scale-x-0 transition-transform duration-300 group-hover:scale-x-100"></span>
+                    </a>
+                </nav>
+
+                <!-- Actions -->
+                <div class="flex items-center space-x-6">
+                    <!-- Search -->
+                     <form action="@Url.Action("Index", "Products")" method="get" class="hidden lg:block relative text-gray-600">
+                        <input type="search" id="simple-search-input" name="search" placeholder="Tìm kiếm..." class="bg-gray-100 h-10 px-5 pr-10 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary w-64 transition-all" autocomplete="off">
+                        <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary transition-colors">
+                             <i class="fas fa-search"></i>
+                        </button>
+                        
+                        <!-- Live Search Results -->
+                        <div id="simple-search-results" class="absolute top-12 left-0 w-80 bg-white rounded-xl shadow-xl border border-gray-100 hidden z-50 overflow-hidden">
+                            <!-- Results will be injected here -->
+                        </div>
+                    </form>
+                    
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const searchInput = document.getElementById('simple-search-input');
+                            const resultsContainer = document.getElementById('simple-search-results');
+                            let timeoutId;
+
+                            searchInput.addEventListener('input', function() {
+                                clearTimeout(timeoutId);
+                                const query = this.value.trim();
+                                
+                                if (query.length < 2) {
+                                    resultsContainer.classList.add('hidden');
+                                    return;
+                                }
+
+                                timeoutId = setTimeout(() => {
+                                    fetch('/Products/LiveSearch?term=' + encodeURIComponent(query), { method: 'POST' })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.length > 0) {
+                                                resultsContainer.innerHTML = data.map(item => `
+                                                    <a href="/Products/Details/${item.id}" class="flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0">
+                                                        <img src="${item.image || '/Content/no-image.png'}" class="w-10 h-10 object-cover rounded-md">
+                                                        <div>
+                                                            <div class="text-sm font-semibold text-gray-800 line-clamp-1">${item.name}</div>
+                                                            <div class="text-xs text-primary font-bold">đ${new Intl.NumberFormat('vi-VN').format(item.price)}</div>
+                                                        </div>
+                                                    </a>
+                                                `).join('') + `
+                                                    <a href="/Products/Index?search=${encodeURIComponent(query)}" class="block p-3 text-center text-xs font-bold text-primary bg-blue-50 hover:bg-blue-100 transition-colors">
+                                                        Xem tất cả kết quả
+                                                    </a>
+                                                `;
+                                                resultsContainer.classList.remove('hidden');
+                                            } else {
+                                                resultsContainer.innerHTML = '<div class="p-4 text-sm text-gray-500 text-center">Không tìm thấy sản phẩm nào</div>';
+                                                resultsContainer.classList.remove('hidden');
+                                            }
+                                        })
+                                        .catch(err => console.error(err));
+                                }, 300);
+                            });
+
+                            // Close on click outside
+                            document.addEventListener('click', function(e) {
+                                if (!searchInput.contains(e.target) && !resultsContainer.contains(e.target)) {
+                                    resultsContainer.classList.add('hidden');
+                                }
+                            });
+                        });
+                    </script>
+
+                    <!-- Cart -->
+                    <!-- Cart -->
+                    <a href="@Url.Action("Index", "GioHang")" class="relative group flex items-center hover:text-primary transition-all" x-on:click.prevent="openCart = true">
+                        <div class="relative">
+                            <i class="fas fa-shopping-bag text-2xl"></i>
+                        </div>
+                        <span class="cart-badge ml-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-sm hover:shadow-md transition-all @((Session["CartCount"] != null && (int)Session["CartCount"] > 0) ? "" : "hidden")">
+                            @(Session["CartCount"] ?? 0)
+                        </span>
+                    </a>
+
+                    <!-- Login/Profile -->
+                    @Html.Partial("_LoginPartial")
+                    
+                    <!-- Mobile Button -->
+                    <button class="md:hidden text-gray-700 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-grow pt-24 pb-12 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- RenderBody Container -->
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-16 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div>
+                     <a href="#" class="text-2xl font-bold flex items-center gap-2 mb-6 text-white">
+                        <i class="fas fa-bolt text-blue-500"></i>
+                         @config.TenWebsite
+                    </a>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Mang đến trải nghiệm công nghệ đỉnh cao với những sản phẩm chính hãng chất lượng nhất.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="@config.Facebook" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition-colors"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-pink-600 transition-colors"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-red-600 transition-colors"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Column 1 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6">Liên Kết Nhanh</h3>
+                    <ul class="space-y-4 text-sm text-gray-400">
+                         <li><a href="@Url.Action("Index", "Home")" class="hover:text-blue-400 transition-colors">Trang Chủ</a></li>
+                         <li><a href="@Url.Action("Index", "Products")" class="hover:text-blue-400 transition-colors">Sản Phẩm</a></li>
+                         <li><a href="@Url.Action("GioiThieu", "Home")" class="hover:text-blue-400 transition-colors">Giới Thiệu</a></li>
+                         <li><a href="@Url.Action("LienHe", "Home")" class="hover:text-blue-400 transition-colors">Liên Hệ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 2 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6">Chính Sách</h3>
+                    <ul class="space-y-4 text-sm text-gray-400">
+                         <li><a href="@Url.Action("ReturnPolicy", "Home")" class="hover:text-blue-400 transition-colors">Chính sách bảo hành & Đổi trả</a></li>
+                         <li><a href="@Url.Action("FreeShip", "Home")" class="hover:text-blue-400 transition-colors">Chính sách vận chuyển</a></li>
+                         <li><a href="@Url.Action("Terms", "Home")" class="hover:text-blue-400 transition-colors">Điều khoản sử dụng</a></li>
+                         <li><a href="@Url.Action("Privacy", "Home")" class="hover:text-blue-400 transition-colors">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+
+                 <!-- Newsletter -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6">Đăng Ký Nhận Tin</h3>
+                    <p class="text-gray-400 text-sm mb-4">Nhận thông tin ưu đãi mới nhất từ chúng tôi.</p>
+                    <form id="newsletter-form" class="flex flex-col gap-3">
+                        <input type="email" name="email" id="newsletter-email" placeholder="Email của bạn" class="bg-gray-800 text-white px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" required>
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-3 rounded-lg font-bold hover:bg-blue-700 transition-all shadow-lg hover:shadow-blue-500/30">
+                            Đăng Ký
+                        </button>
+                    </form>
+                    <div id="newsletter-message" class="text-sm mt-2 hidden"></div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center bg-gray-900 border-none">
+                <p class="text-gray-500 text-sm mb-4 md:mb-0">© @DateTime.Now.Year @config.TenWebsite. All rights reserved.</p>
+                <div class="flex space-x-6 text-gray-500 text-sm">
+                     <a href="@Url.Action("Privacy", "Home")" class="hover:text-white">Privacy</a>
+                     <a href="@Url.Action("Terms", "Home")" class="hover:text-white">Terms</a>
+                     <a href="@Url.Action("Index", "Products")" class="hover:text-white">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS (Keep for Modals for now) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    
+    <script>
+        document.getElementById('newsletter-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            const msgDiv = document.getElementById('newsletter-message');
+            const submitBtn = this.querySelector('button');
+
+            if(!email) return;
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Đang xử lý...';
+
+            fetch('@Url.Action("Subscribe", "Home")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'email=' + encodeURIComponent(email)
+            })
+            .then(response => response.json())
+            .then(data => {
+                msgDiv.classList.remove('hidden');
+                msgDiv.innerText = data.message;
+                if(data.success) {
+                    msgDiv.classList.add('text-green-500');
+                    msgDiv.classList.remove('text-red-500');
+                    this.reset();
+                } else {
+                    msgDiv.classList.add('text-red-500');
+                    msgDiv.classList.remove('text-green-500');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                msgDiv.innerText = 'Có lỗi xảy ra, vui lòng thử lại.';
+                msgDiv.classList.remove('hidden', 'text-green-500');
+                msgDiv.classList.add('text-red-500');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Đăng Ký';
+            });
+        });
+    </script>
+
+    <!-- Global Quick View Modal -->
+    <div x-data="{ open: false, loading: false, content: '' }" 
+         x-on:keydown.escape.window="open = false"
+         class="relative z-[60]" 
+         aria-labelledby="modal-title" 
+         role="dialog" 
+         aria-modal="true"
+         style="display: none;"
+         x-show="open"
+         x-id="['modal-title']">
+        
+        <!-- Backdrop -->
+        <div x-show="open" 
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 bg-gray-900/70 backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Modal Panel -->
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                <div x-show="open"
+                     x-transition:enter="ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave="ease-in duration-200"
+                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     x-on:click.away="open = false"
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-4xl border border-white/20">
+                    
+                    <!-- Close Button -->
+                    <button x-on:click="open = false" class="absolute right-4 top-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+
+                    <!-- Content -->
+                    <div class="px-4 pb-4 pt-5 sm:p-6 sm:pb-4" id="quickViewContent">
+                         <div x-show="loading" class="flex flex-col items-center justify-center py-20">
+                             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#d70018]"></div>
+                             <p class="mt-4 text-gray-500 font-medium">Đang tải thông tin sản phẩm...</p>
+                         </div>
+                         <div x-show="!loading" x-html="content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mini Cart Sidebar -->
+    <div class="relative z-50 transition-zIndex" aria-labelledby="slide-over-title" role="dialog" aria-modal="true" style="display: none;" x-show="openCart">
+        <!-- Background backdrop -->
+        <div x-show="openCart" 
+             x-transition:enter="ease-in-out duration-500" 
+             x-transition:enter-start="opacity-0" 
+             x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in-out duration-500" 
+             x-transition:leave-start="opacity-100" 
+             x-transition:leave-end="opacity-0" 
+             class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" 
+             x-on:click="openCart = false"></div>
+
+        <div class="fixed inset-0 overflow-hidden">
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+                    <div x-show="openCart" 
+                         x-transition:enter="transform transition ease-in-out duration-500 sm:duration-700" 
+                         x-transition:enter-start="translate-x-full" 
+                         x-transition:enter-end="translate-x-0" 
+                         x-transition:leave="transform transition ease-in-out duration-500 sm:duration-700" 
+                         x-transition:leave-start="translate-x-0" 
+                         x-transition:leave-end="translate-x-full" 
+                         class="pointer-events-auto w-screen max-w-md">
+                        
+                        <div class="flex h-full flex-col bg-white shadow-xl" id="mini-cart-content">
+                            <!-- Content will be loaded via AJAX -->
+                            <div class="h-full flex items-center justify-center">
+                                <i class="fas fa-spinner fa-spin text-3xl text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Scripts -->
+    <script>
+        // Quick View Logic
+        window.openQuickView = function(id) {
+            // Access Alpine component data from the DOM element
+            let modal = document.querySelector('[x-data="{ open: false, loading: false, content: \'\' }"]');
+            if(modal) {
+                let alpineData = Alpine.$data(modal);
+                alpineData.open = true;
+                alpineData.loading = true;
+                
+                fetch('/Products/QuickView/' + id)
+                    .then(res => res.text())
+                    .then(html => {
+                        alpineData.content = html;
+                        alpineData.loading = false;
+                    })
+                    .catch(e => {
+                        console.error(e);
+                        alpineData.content = '<p class="text-center text-red-500">Lỗi tải dữ liệu</p>';
+                        alpineData.loading = false;
+                    });
+            }
+        };
+
+        // Add To Cart Logic (AJAX)
+        window.addToCart = function(id, qty) {
+            // Show loading or feedback
+            const btn = event.currentTarget;
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            fetch('/GioHang/ThemVaoGioJSON', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sanPhamId: id, soLuong: qty || 1 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                
+                if (data.success) {
+                    // Update Badge
+                    const badges = document.querySelectorAll('.cart-badge');
+                    badges.forEach(b => {
+                        b.innerText = data.totalCount;
+                        b.classList.remove('hidden');
+                    });
+
+                    // Reload MiniCart Content
+                    refreshMiniCart();
+                    
+                    // Open MiniCart
+                    const sidebar = document.querySelector('[x-data*="openCart"]');
+                    if(sidebar) {
+                        Alpine.$data(sidebar).openCart = true;
+                    }
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                alert('Có lỗi xảy ra!');
+            });
+        };
+
+        // Buy Now Logic (Add & Redirect)
+        window.buyNow = function(id, qty) {
+            const btn = event.currentTarget;
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            fetch('/GioHang/ThemVaoGioJSON', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sanPhamId: id, soLuong: qty || 1 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '/GioHang/ThanhToan';
+                } else {
+                    alert(data.message);
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Có lỗi xảy ra!');
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            });
+        };
+
+        // Wishlist Logic
+        window.toggleWishlist = function(id) {
+            const btn = document.getElementById('wishlist-btn-' + id);
+            if(btn) {
+                // Optimistic UI update
+                const icon = btn.querySelector('i');
+                const isActive = icon.classList.contains('fas'); // Currently active?
+                
+                // Toggle visual immediately
+                if(isActive) {
+                    icon.classList.remove('fas', 'text-red-500');
+                    icon.classList.add('far');
+                } else {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas', 'text-red-500');
+                }
+            }
+
+            const formData = new URLSearchParams();
+            formData.append('sanPhamId', id);
+
+            fetch('/YeuThich/Toggle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Sync state if optimistic update was wrong (rare) or just confirm
+                    if(btn) {
+                        const icon = btn.querySelector('i');
+                        if (data.isAdded) {
+                            icon.classList.remove('far');
+                            icon.classList.add('fas', 'text-red-500');
+                        } else {
+                            icon.classList.remove('fas', 'text-red-500');
+                            icon.classList.add('far');
+                        }
+                    }
+                } else {
+                    // If login required or error
+                    alert('Vui lòng đăng nhập để sử dụng tính năng này.');
+                     window.location.href = '/Account/Login?returnUrl=' + window.location.pathname;
+                }
+            })
+            .catch(err => {
+                 console.error(err);
+                 alert('Vui lòng đăng nhập để sử dụng tính năng này.');
+                 window.location.href = '/Account/Login?returnUrl=' + window.location.pathname;
+            });
+        };
+
+        // Remove from Cart Logic
+        window.removeFromCart = function(id) {
+            if(!confirm('Bạn có chắc muốn xóa sản phẩm này?')) return;
+            
+            const btn = event.currentTarget;
+            btn.style.opacity = '0.5';
+            btn.disabled = true;
+
+            fetch('/GioHang/XoaKhoiGioJSON', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sanPhamId: id })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Update Badge
+                    const badges = document.querySelectorAll('.cart-badge');
+                    badges.forEach(b => {
+                        b.innerText = data.totalCount;
+                        if(data.totalCount > 0) b.classList.remove('hidden');
+                        else b.classList.add('hidden');
+                    });
+                    
+                    // Reload Content
+                    refreshMiniCart();
+                } else {
+                    alert(data.message);
+                    btn.style.opacity = '1';
+                    btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Có lỗi xảy ra!');
+                btn.style.opacity = '1';
+                btn.disabled = false;
+            });
+        };
+
+        function refreshMiniCart() {
+            fetch('/GioHang/MiniCart')
+                .then(res => res.text())
+                .then(html => {
+                     document.getElementById('mini-cart-content').innerHTML = html;
+                });
+        }
+        
+        // Load initial cart state
+        document.addEventListener('DOMContentLoaded', refreshMiniCart);
+    </script>
+    <script>
+        // Global Cart Functions
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount).replace('₫', '') + ' đ';
+        }
+
+        function updateQuantity(id, change) {
+            // Find input in main cart or mini cart
+            // Note: IDs might duplicate if both main cart and mini cart are present. 
+            // Better to use classes or scoped selectors, but for now lets try simple ID selection 
+            // acknowledging standard HTML rules. ID should be unique.
+            // If main page is Cart, MiniCart might not fully render controls or we need prefix.
+            // Lets assume MiniCart uses prefix 'mini-qty-' and Main Cart uses 'qty-'.
+            
+            // Try Main Cart Input first
+            var input = document.getElementById('qty-' + id);
+            var isMiniCart = false;
+
+            if (!input) {
+                input = document.getElementById('mini-qty-' + id);
+                isMiniCart = true;
+            }
+
+            if (!input) return;
+
+            var currentQty = parseInt(input.value);
+            var newQty = currentQty + change;
+
+            if (newQty <= 0) {
+                if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+                    return;
+                }
+            }
+
+            // Call AJAX
+            var url = '/GioHang/CapNhatGioHangJSON'; 
+            var formData = new FormData();
+            formData.append('sanPhamId', id);
+            formData.append('soLuong', newQty);
+
+            fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Lỗi máy chủ: ' + response.status + ' ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    if (newQty <= 0) {
+                        location.reload(); // Simple reload for now to sync everything
+                    } else {
+                        // Update Inputs (sync both if exist)
+                        var mainInput = document.getElementById('qty-' + id);
+                        if(mainInput) mainInput.value = data.newQuantity;
+                        
+                        var miniInput = document.getElementById('mini-qty-' + id);
+                        if(miniInput) miniInput.value = data.newQuantity;
+                        
+                        // Update Item Totals
+                        var mainTotal = document.getElementById('total-' + id);
+                        if(mainTotal) mainTotal.innerText = formatMoney(data.newItemTotal);
+                        
+                        var miniTotal = document.getElementById('mini-total-' + id);
+                        if(miniTotal) miniTotal.innerText = formatMoney(data.newItemTotal);
+
+                        // Update Subtotals/Totals
+                        var els = ['cart-subtotal', 'cart-total', 'mini-cart-total'];
+                        els.forEach(id => {
+                            var el = document.getElementById(id);
+                            if(el) el.innerText = formatMoney(data.newTotal); // Simplified: mostly total and subtotal are same or similar logic
+                        });
+                        
+                        // Update Cart Count Badges
+                        var countBadges = document.querySelectorAll('.cart-count-badge');
+                        countBadges.forEach(el => el.innerText = data.cartCount);
+                    }
+                } else {
+                    alert(data.message || 'Có lỗi xảy ra');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Có lỗi kết nối, vui lòng thử lại');
+            });
+        }
+    </script>
+    <!-- jQuery (Required for SignalR) -->
+    <script src="@Url.Content("~/Scripts/jquery-3.7.1.min.js")"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- Back to Top Button -->
+    <div x-data="{ showTop: false }"
+         x-on:scroll.window="showTop = (window.pageYOffset > 300)"
+         class="fixed bottom-28 right-5 z-40 transition-all duration-300"
+         style="display: none;"
+         x-show="showTop"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-10"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-10">
+        <button x-on:click="window.scrollTo({top: 0, behavior: 'smooth'})" 
+                class="bg-primary hover:bg-blue-700 text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center border-2 border-white/20 backdrop-blur-sm transition-all transform hover:scale-110 active:scale-95 group">
+            <i class="fas fa-arrow-up text-lg group-hover:-translate-y-1 transition-transform duration-300"></i>
+        </button>
+    </div>
+
+    <!-- Chat Widget -->
+    @Html.Partial("_ChatWidget")
+
+    @RenderSection("scripts", required: false)
+    <script>
+        // Snow Effect
+        window.onload = function() {
+            var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(window.navigator.userAgent);
+            var r, n, e, u;
+            r = isMobile ? 20 : 40;
+
+            if ($("#canvas").length > 0) {
+                var f = document.getElementById("canvas"),
+                    o = f.getContext("2d"),
+                    t = window.innerWidth,
+                    i = window.innerHeight;
+
+                function setCanvasSize() {
+                    t = window.innerWidth;
+                    i = window.innerHeight;
+                    f.width = t;
+                    f.height = i;
+                }
+
+                setCanvasSize();
+                window.addEventListener("resize", setCanvasSize);
+
+                n = [];
+                for (e = 0; e < r; e++) {
+                    n.push({
+                        x: Math.random() * t,
+                        y: Math.random() * i,
+                        r: Math.random() * 4 + 3,
+                        d: Math.random() * r
+                    });
+                }
+
+                function s() {
+                    var e = new Image;
+                    e.src = "https://clickbuy.com.vn/assets/themes/noel/snow.png";
+                    o.clearRect(0, 0, t, i);
+                    for (var f = 0; f < r; f++) {
+                        var u = n[f];
+                        o.drawImage(e, u.x, u.y, u.r * 2, u.r * 2);
+                    }
+                    h();
+                }
+
+                u = 0;
+
+                function h() {
+                    for (var e = 0; e < r; e++) {
+                        var f = n[e];
+                        f.y += Math.cos(u + f.d) + 1 + f.r / 2;
+                        f.x += Math.sin(u) * 2;
+
+                        if (f.x > t + 5 || f.x < -5 || f.y > i) {
+                            n[e] = e % 3 > 0 ? {
+                                x: Math.random() * t,
+                                y: -10,
+                                r: f.r,
+                                d: f.d
+                            } : Math.sin(u) > 0 ? {
+                                x: -5,
+                                y: Math.random() * i,
+                                r: f.r,
+                                d: f.d
+                            } : {
+                                x: t + 5,
+                                y: Math.random() * i,
+                                r: f.r,
+                                d: f.d
+                            };
+                        }
+                    }
+                    u += 0.01;
+                }
+
+                setInterval(s, 33);
+            }
+        };
+    </script>
+</body>
+</html>

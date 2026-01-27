@@ -1,0 +1,147 @@
+@model IEnumerable<WebApplication3.Models.DonHang>
+
+@{
+    ViewBag.Title = "Lịch Sử Đơn Hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="bg-gray-50 min-h-screen py-10 font-sans">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Breadcrumb -->
+        <nav class="flex mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="@Url.Action("Index", "Home")" class="text-sm font-medium text-gray-700 hover:text-primary">
+                        <i class="fas fa-home mr-2"></i>Trang Chủ
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                        <span class="text-sm font-medium text-gray-500">Tài Khoản</span>
+                    </div>
+                </li>
+                <li aria-current="page">
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                        <span class="text-sm font-medium text-gray-500">Lịch Sử Đơn Hàng</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-gray-50 to-white">
+                <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+                    <span class="p-2 bg-blue-100 text-primary rounded-lg">
+                        <i class="fas fa-receipt"></i>
+                    </span>
+                    Đơn Hàng Của Tôi
+                </h1>
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Coming Soon</span>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50/50">
+                            <tr>
+                                <th scope="col" class="px-6 py-4">Mã Đơn</th>
+                                <th scope="col" class="px-6 py-4">Ngày Đặt</th>
+                                <th scope="col" class="px-6 py-4">Sản Phẩm</th>
+                                <th scope="col" class="px-6 py-4">Tổng Tiền</th>
+                                <th scope="col" class="px-6 py-4">Trạng Thái</th>
+                                <th scope="col" class="px-6 py-4 text-center">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach (var item in Model)
+                            {
+                                <tr class="bg-white hover:bg-gray-50 transition-colors group">
+                                    <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
+                                        #@item.Id
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-col">
+                                            <span class="font-bold text-gray-700">@item.NgayDat.ToString("dd/MM/yyyy")</span>
+                                            <span class="text-xs text-gray-400">@item.NgayDat.ToString("HH:mm")</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="max-w-xs truncate" title="@string.Join(", ", item.ChiTietDonHangs.Select(c => c.SanPham.TenSanPham))">
+                                            @if(item.ChiTietDonHangs.Count > 1) {
+                                                <span class="font-bold">@item.ChiTietDonHangs.First().SanPham.TenSanPham</span>
+                                                <span class="text-xs text-gray-500 italic"> (+@(item.ChiTietDonHangs.Count - 1) sp khác)</span>
+                                            } else if (item.ChiTietDonHangs.Count == 1) {
+                                                <span class="font-bold">@item.ChiTietDonHangs.First().SanPham.TenSanPham</span>
+                                            } else {
+                                                <span>-</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 font-bold text-[#d70018]">
+                                        @item.TongTien.ToString("N0")₫
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        @switch (item.TrangThai)
+                                        {
+                                            case 1:
+                                                <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-yellow-200">Chờ xác nhận</span>
+                                                break;
+                                            case 2:
+                                                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-blue-200">Đã xác nhận</span>
+                                                break;
+                                            case 3:
+                                                <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-purple-200">Đang giao</span>
+                                                break;
+                                            case 4:
+                                                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-green-200">Hoàn thành</span>
+                                                break;
+                                            case 5:
+                                                <span class="bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-red-200">Đã hủy</span>
+                                                break;
+                                            default:
+                                                <span class="bg-gray-100 text-gray-800 text-xs font-semibold px-2.5 py-0.5 rounded">Không rõ</span>
+                                                break;
+                                        }
+                                        
+                                        @if(item.IsPaymentOnline)
+                                        {
+                                            <div class="mt-1">
+                                                @if(item.DaThanhToan) {
+                                                    <span class="text-[10px] text-green-600 font-bold"><i class="fas fa-check-circle"></i> Đã thanh toán</span>
+                                                } else {
+                                                    <span class="text-[10px] text-orange-500 font-bold"><i class="fas fa-clock"></i> Chưa thanh toán</span>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <a href="#" class="text-gray-400 hover:text-primary transition-colors p-2 rounded-full hover:bg-blue-50" title="Xem chi tiết">
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-16">
+                    <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-box-open text-4xl text-gray-300"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">Chưa có đơn hàng nào</h3>
+                    <p class="text-gray-500 mb-6">Bạn chưa mua sắm sản phẩm nào tại cửa hàng của chúng tôi.</p>
+                    <a href="@Url.Action("Index", "Products")" class="inline-block bg-primary text-white font-bold py-2.5 px-6 rounded-full shadow-lg hover:bg-blue-700 transition-all">
+                        Khám Phá Ngay
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

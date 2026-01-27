@@ -1,0 +1,78 @@
+@model IEnumerable<WebApplication3.Models.DonHang>
+
+@{
+    ViewBag.Title = "Quản Lý Đơn Hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    Func<decimal, string> FormatMoney = (amount) => amount.ToString("N0") + " ₫";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Danh Sách Đơn Hàng</h6>
+         <!-- Optional Filter Dropdown could go here -->
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Mã Đơn</th>
+                        <th>Khách Hàng</th>
+                        <th>Ngày Đặt</th>
+                        <th>Tổng Tiền</th>
+                        <th>Trạng Thái</th>
+                        <th width="200">Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">#@item.Id</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 35px; height: 35px; font-size: 0.9rem;">
+                                        @(item.NguoiDung != null && !string.IsNullOrEmpty(item.NguoiDung.HoTen) ? item.NguoiDung.HoTen.Substring(0,1) : "K")
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">@(item.NguoiDung != null ? item.NguoiDung.HoTen : "Khách vãng lai")</div>
+                                        <div class="small text-muted">@item.SoDienThoai</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="fw-bold text-danger">@FormatMoney(item.TongTien)</td>
+                            <td>
+                                @switch (item.TrangThai)
+                                {
+                                    case 1: <span class="badge bg-warning text-dark">Chờ xác nhận</span>; break;
+                                    case 2: <span class="badge bg-info">Đã xác nhận</span>; break;
+                                    case 3: <span class="badge bg-primary">Đang giao</span>; break;
+                                    case 4: <span class="badge bg-success">Hoàn thành</span>; break;
+                                    case 5: <span class="badge bg-danger">Đã hủy</span>; break;
+                                }
+                            </td>
+                            <td>
+                                <a href="@Url.Action("Details", new { id = item.Id })" class="btn btn-info btn-sm text-white" title="Chi tiết"><i class="fas fa-eye"></i></a>
+                                
+                                @if (item.TrangThai == 1)
+                                {
+                                    <a href="@Url.Action("XacNhan", new { id = item.Id })" class="btn btn-primary btn-sm" title="Xác nhận"><i class="fas fa-check"></i></a>
+                                    <a href="@Url.Action("Huy", new { id = item.Id })" class="btn btn-danger btn-sm" onclick="return confirm('Hủy đơn này?')" title="Hủy"><i class="fas fa-times"></i></a>
+                                }
+                                else if (item.TrangThai == 2)
+                                {
+                                    <a href="@Url.Action("DangGiao", new { id = item.Id })" class="btn btn-warning btn-sm" title="Giao hàng"><i class="fas fa-truck"></i></a>
+                                }
+                                else if (item.TrangThai == 3)
+                                {
+                                    <a href="@Url.Action("HoanThanh", new { id = item.Id })" class="btn btn-success btn-sm" title="Hoàn thành"><i class="fas fa-flag-checkered"></i></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

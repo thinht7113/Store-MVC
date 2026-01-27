@@ -1,0 +1,60 @@
+@{
+    ViewBag.Title = "Tra Cứu Đơn Hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen py-10 lg:py-20 font-sans flex items-center justify-center">
+    <div class="max-w-md w-full mx-4">
+        
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white shadow-lg text-primary text-3xl mb-4">
+                <i class="fas fa-search-location"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900">Tra Cứu Đơn Hàng</h1>
+            <p class="text-gray-500 mt-2">Nhập mã đơn hàng và số điện thoại để kiểm tra tình trạng.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl shadow-blue-500/10 overflow-hidden border border-gray-100">
+            <div class="p-8">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="bg-red-50 text-red-600 p-4 rounded-xl mb-6 flex items-start gap-3 border border-red-100 animate-pulse">
+                        <i class="fas fa-exclamation-circle mt-1"></i>
+                        <span>@ViewBag.Error</span>
+                    </div>
+                }
+
+                @using (Html.BeginForm("Tracking", "Order", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Mã Đơn Hàng</label>
+                            <div class="relative">
+                                <i class="fas fa-hashtag absolute left-4 top-3.5 text-gray-400"></i>
+                                <input type="number" name="orderId" placeholder="VD: 1024" class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all font-medium" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Số Điện Thoại</label>
+                            <div class="relative">
+                                <i class="fas fa-phone absolute left-4 top-3.5 text-gray-400"></i>
+                                <input type="tel" name="phoneNumber" placeholder="SĐT đặt hàng" class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all font-medium" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-primary to-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-95 transition-all duration-200 mt-2">
+                            Tra Cứu Ngay
+                        </button>
+                    </div>
+                }
+            </div>
+            <div class="bg-gray-50 px-8 py-4 text-center border-t border-gray-100">
+                <a href="@Url.Action("Index", "Home")" class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">
+                    <i class="fas fa-arrow-left mr-1"></i> Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

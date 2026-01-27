@@ -1,0 +1,139 @@
+@model IEnumerable<WebApplication3.Areas.Admin.Controllers.ChatSessionViewModel>
+@{
+    ViewBag.Title = "Live Chat Support";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="row h-100" style="min-height: calc(100vh - 150px);">
+    <!-- Sidebar: User List -->
+    <div class="col-md-4 border-end">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="m-0"><i class="fas fa-users me-2"></i>Khách Đang Chat</h5>
+            </div>
+            <div class="list-group list-group-flush overflow-auto" id="user-list" style="max-height: 600px;">
+                @foreach (var session in Model)
+                {
+                    <a href="#" class="list-group-item list-group-item-action user-item" 
+                       data-id="@session.SenderId" onclick="selectUser(this, '@session.SenderId', '@session.SenderName')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1 fw-bold">@session.SenderName</h6>
+                            <small class="text-muted">@session.LastTime.ToString("HH:mm")</small>
+                        </div>
+                        <p class="mb-1 small text-truncate text-muted">@session.LastMessage</p>
+                        @if(session.UnreadCount > 0)
+                        {
+                            <span class="badge bg-danger rounded-pill">@session.UnreadCount</span>
+                        }
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Main: Chat Box -->
+    <div class="col-md-8">
+        <div class="card h-100 shadow-sm" id="chat-panel" style="display:none;">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="m-0 text-primary" id="current-user-name">...</h5>
+                <span class="badge bg-success">Online</span>
+            </div>
+            
+            <div class="card-body bg-light overflow-auto d-flex flex-column gap-2" id="admin-chat-messages" style="height: 400px;">
+                <!-- Messages go here -->
+            </div>
+
+            <div class="card-footer bg-white">
+                <div class="input-group">
+                    <input type="hidden" id="current-receiver-id" />
+                    <input type="text" id="admin-input" class="form-control" placeholder="Nhập tin nhắn trả lời..." onkeypress="handleAdminEnter(event)">
+                    <button class="btn btn-primary" onclick="sendReply()"><i class="fas fa-paper-plane me-2"></i>Gửi</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="h-100 d-flex align-items-center justify-content-center text-muted" id="empty-state">
+            <div class="text-center">
+                <i class="far fa-comments fa-4x mb-3 opacity-25"></i>
+                <p>Chọn một khách hàng để bắt đầu chat.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
+    <script src="@Url.Content("~/signalr/hubs")"></script>
+    <script>
+        var chatHub = $.connection.chatHub;
+        
+        // Receive Message from Client
+        chatHub.client.receiveMessage = function (senderId, name, message, time) {
+            // Check if current open chat is this user
+            var currentId = $('#current-receiver-id').val();
+            
+            if (currentId === senderId) {
+                appendAdminMessage(message, 'received', time);
+                // Mark read via API (optional)
+            } else {
+                // Update Sidebar List 
+                // In a real app, you'd dynamically prepend/update the list item.
+                // For now, let's just show a notification or reload specific part.
+                toastr.info("Tin nhắn mới từ: " + name); // Assuming toastr exists or use alert
+            }
+        };
+
+        $.connection.hub.start().done(function () {
+            console.log("Admin SignalR Connected");
+            chatHub.server.identifyAdmin();
+        });
+
+        function selectUser(el, id, name) {
+            $('.user-item').removeClass('active');
+            $(el).addClass('active');
+            
+            $('#empty-state').hide();
+            $('#chat-panel').show();
+            $('#current-user-name').text(name);
+            $('#current-receiver-id').val(id);
+            $('#admin-chat-messages').html('<div class="text-center mt-4"><div class="spinner-border text-primary" role="status"></div></div>');
+
+            // Load History
+            $.get('/Admin/Chat/GetHistory?senderId=' + id, function(data) {
+                var container = $('#admin-chat-messages');
+                container.empty();
+                data.forEach(function(m) {
+                    var type = m.IsAdmin ? 'sent' : 'received';
+                    appendAdminMessage(m.Message, type, m.Time);
+                });
+            });
+        }
+
+        function sendReply() {
+            var receiverId = $('#current-receiver-id').val();
+            var msg = $('#admin-input').val();
+            if (!msg.trim()) return;
+
+            chatHub.server.reply(receiverId, msg);
+            appendAdminMessage(msg, 'sent', new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}));
+            $('#admin-input').val('');
+        }
+
+        function appendAdminMessage(msg, type, time) {
+            var align = type === 'sent' ? 'align-self-end bg-primary text-white' : 'align-self-start bg-white border';
+            var html = `
+                <div class="p-2 px-3 rounded-3 mb-1 ${align}" style="max-width: 75%;">
+                    <div>${msg}</div>
+                    <small class="${type === 'sent' ? 'text-white-50' : 'text-muted'}" style="font-size: 10px;">${time}</small>
+                </div>
+            `;
+            var container = $('#admin-chat-messages');
+            container.append(html);
+            container.scrollTop(container[0].scrollHeight);
+        }
+
+        function handleAdminEnter(e) {
+            if(e.keyCode === 13) sendReply();
+        }
+    </script>
+}

@@ -1,0 +1,58 @@
+@model IEnumerable<WebApplication3.Models.QuangCao>
+
+@{
+    ViewBag.Title = "Quản Lý Quảng Cáo";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0 text-gray-800">Danh Sách Banner Quảng Cáo</h1>
+    <a href="@Url.Action("Create")" class="btn btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> Thêm Mới</a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Dữ Liệu Banner</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Tiêu Đề</th>
+                        <th>Hình Ảnh</th>
+                        <th>Liên Kết</th>
+                        <th>Thứ Tự</th>
+                        <th>Trạng Thái</th>
+                        <th>Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.TieuDe</td>
+                            <td><img src="@item.HinhAnh" alt="@item.TieuDe" style="width: 100px; height: auto; border-radius: 5px;" /></td>
+                            <td>@item.LienKet</td>
+                            <td>@item.ThuTu</td>
+                            <td>
+                                @if (item.HienThi)
+                                {
+                                    <span class="badge bg-success">Hiển thị</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Ẩn</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="@Url.Action("Edit", new { id = item.Id })" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
+                                <a href="@Url.Action("Delete", new { id = item.Id })" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc muốn xóa?');"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

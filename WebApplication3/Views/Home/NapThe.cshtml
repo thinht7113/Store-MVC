@@ -1,0 +1,75 @@
+@{
+    ViewBag.Title = "Nạp Thẻ & Tiện Ích";
+}
+
+<div class="bg-gray-100 py-8 min-h-screen">
+    <div class="max-w-xl mx-auto px-4">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-teal-600 p-6 text-center text-white">
+                <i class="fas fa-qrcode text-5xl mb-4"></i>
+                <h1 class="text-2xl font-bold">Nạp Thẻ Điện Thoại</h1>
+            </div>
+            
+            <div class="p-6">
+                <form id="topupForm" onsubmit="handleTopUp(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Số điện thoại</label>
+                        <input type="tel" required pattern="[0-9]{10}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-teal-500" placeholder="0912345678">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Nhà mạng</label>
+                        <div class="grid grid-cols-3 gap-2">
+                             <button type="button" class="carrier-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectCarrier(this)">Viettel</button>
+                             <button type="button" class="carrier-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectCarrier(this)">Vinaphone</button>
+                             <button type="button" class="carrier-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectCarrier(this)">Mobifone</button>
+                        </div>
+                    </div>
+
+                     <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Mệnh giá</label>
+                        <div class="grid grid-cols-3 gap-2">
+                             <button type="button" class="amount-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectAmount(this, 10000)">10k</button>
+                             <button type="button" class="amount-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectAmount(this, 20000)">20k</button>
+                             <button type="button" class="amount-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectAmount(this, 50000)">50k</button>
+                             <button type="button" class="amount-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectAmount(this, 100000)">100k</button>
+                             <button type="button" class="amount-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectAmount(this, 200000)">200k</button>
+                             <button type="button" class="amount-btn border rounded p-2 hover:border-teal-500 focus:border-teal-500 focus:bg-teal-50" onclick="selectAmount(this, 500000)">500k</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-teal-600 text-white font-bold py-3 rounded-lg hover:bg-teal-700 transition">
+                        Nạp Ngay
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectCarrier(btn) {
+        document.querySelectorAll('.carrier-btn').forEach(b => b.classList.remove('border-teal-500', 'bg-teal-50', 'text-teal-700'));
+        btn.classList.add('border-teal-500', 'bg-teal-50', 'text-teal-700');
+    }
+    
+    function selectAmount(btn, val) {
+        document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('border-teal-500', 'bg-teal-50', 'text-teal-700'));
+        btn.classList.add('border-teal-500', 'bg-teal-50', 'text-teal-700');
+    }
+
+    function handleTopUp(e) {
+        e.preventDefault();
+        // Simulate API call
+        const btn = e.target.querySelector('button[type="submit"]');
+        const originalText = btn.innerText;
+        btn.innerText = "Đang xử lý...";
+        btn.disabled = true;
+
+        setTimeout(() => {
+            alert("Nạp thẻ thành công! (Mô phỏng)");
+            btn.innerText = originalText;
+            btn.disabled = false;
+        }, 1500);
+    }
+</script>

@@ -1,0 +1,596 @@
+@model WebApplication3.Models.SanPham
+
+@{
+    ViewBag.Title = Model.TenSanPham;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Func<decimal, string> FormatMoney = (amount) => amount.ToString("N0") + " ₫";
+}
+
+<!-- Custom Styles for this page -->
+<style>
+    .tab-btn.active {
+        color: #2563eb; /* Primary Blue */
+        border-bottom-color: #2563eb;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #e2e8f0;
+        border-radius: 3px;
+    }
+    
+    /* Hide number input spin buttons */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+        -webkit-appearance: none; 
+        margin: 0; 
+    }
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+</style>
+
+<div class="bg-gray-50 min-h-screen pb-12 font-sans text-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Breadcrumb -->
+        <nav class="flex text-sm font-medium text-gray-500 mb-6 overflow-x-auto whitespace-nowrap pb-2">
+            <a href="@Url.Action("Index", "Home")" class="hover:text-primary transition-colors">Trang Chủ</a>
+            <span class="mx-3 text-gray-300">/</span>
+            <a href="@Url.Action("Index", "Products")" class="hover:text-primary transition-colors">Sản Phẩm</a>
+            <span class="mx-3 text-gray-300">/</span>
+            <a href="@Url.Action("Index", "Products", new { category = Model.DanhMucId })" class="hover:text-primary transition-colors">@Model.DanhMuc.TenDanhMuc</a>
+            <span class="mx-3 text-gray-300">/</span>
+            <span class="text-gray-900 truncate">@Model.TenSanPham</span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Gallery & Details (8 cols) -->
+            <div class="lg:col-span-8 space-y-8">
+                
+                <!-- Product Gallery -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+                    <!-- Main Image Stage -->
+                    <div class="relative bg-white rounded-xl overflow-hidden aspect-[3/2] flex items-center justify-center mb-4 group border border-gray-50">
+                        <img id="mainImage" src="@(string.IsNullOrEmpty(Model.AnhDaiDien) ? "/Content/no-image.png" : Model.AnhDaiDien)" 
+                             class="max-w-full max-h-full object-contain p-4 transition-transform duration-500 hover:scale-105 cursor-zoom-in" 
+                             alt="@Model.TenSanPham">
+                        
+                         @if(Model.IsFlashSale) 
+                        {
+                            <div class="absolute top-4 left-4 flex flex-col gap-1">
+                                <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-pulse">
+                                    <i class="fas fa-bolt mr-1"></i> Flash Sale
+                                </span>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Thumbnails -->
+                    @if (Model.AnhSanPhams != null && Model.AnhSanPhams.Any())
+                    {
+                        <div class="grid grid-cols-6 gap-2">
+                             <!-- Main Thumbnail -->
+                             <div class="thumbnail-item cursor-pointer aspect-square rounded-lg border-2 border-primary p-1 bg-gray-50 hover:bg-white transition-all"
+                                  onclick="updateMainImage(this, '@Model.AnhDaiDien')">
+                                <img src="@Model.AnhDaiDien" class="w-full h-full object-contain">
+                             </div>
+                             @foreach (var img in Model.AnhSanPhams)
+                             {
+                                 <div class="thumbnail-item cursor-pointer aspect-square rounded-lg border-2 border-transparent hover:border-blue-200 p-1 bg-gray-50 hover:bg-white transition-all"
+                                      onclick="updateMainImage(this, '@img.DuongDan')">
+                                    <img src="@img.DuongDan" class="w-full h-full object-contain">
+                                 </div>
+                             }
+                        </div>
+                    }
+                </div>
+
+                <!-- Product Content (Layout: Left Desc - Right Specs) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8" id="details-section">
+                    
+                    <!-- LEFT: Rich Description (12 cols - Full Inner Width) -->
+                    <div class="lg:col-span-12 space-y-8">
+                        <!-- Specs (Moved here) -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-4 border-b border-gray-100 bg-gray-50">
+                                <h3 class="font-bold text-gray-900">Thông Số Kỹ Thuật</h3>
+                            </div>
+                            <div class="p-4">
+                                <table class="w-full text-sm">
+                                    <tbody class="divide-y divide-gray-100">
+                                        <tr>
+                                            <td class="py-3 text-gray-500 font-medium w-1/3">Thương hiệu</td>
+                                            <td class="py-3 text-gray-900 pl-4">@Model.DanhMuc.TenDanhMuc</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 text-gray-500 font-medium">Tên sản phẩm</td>
+                                            <td class="py-3 text-gray-900 pl-4">@Model.TenSanPham</td>
+                                        </tr>
+                                        <tr class="bg-gray-50/50">
+                                            <td class="py-3 pl-2 text-gray-500 font-medium">Bảo hành</td>
+                                            <td class="py-3 text-gray-900 pl-4">12 Tháng chính hãng</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 text-gray-500 font-medium">Xuất xứ</td>
+                                            <td class="py-3 text-gray-900 pl-4">Chính hãng</td>
+                                        </tr>
+                                         <tr>
+                                            <td class="py-3 pl-2 text-gray-500 font-medium">Tình trạng</td>
+                                            <td class="py-3 text-green-600 font-bold pl-4">Mới 100% nguyên seal</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                @*<button class="w-full mt-4 border border-gray-300 text-gray-700 font-bold text-sm py-2.5 rounded-xl hover:border-black hover:bg-black hover:text-white transition-all">
+                                    Xem cấu hình chi tiết <i class="fas fa-cog ml-1"></i>
+                                </button>*@
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-6 border-b border-gray-100">
+                                <h2 class="text-xl font-bold text-gray-900 border-l-4 border-primary pl-3">Mô tả sản phẩm</h2>
+                            </div>
+                            
+                            <div class="relative">
+                                <!-- Content Body (Rich Text) -->
+                                <div id="main-content" class="px-6 py-6 prose max-w-none text-gray-700 leading-relaxed overflow-hidden transition-[max-height] duration-500 ease-in-out" style="max-height: 750px;">
+                                    @if (!string.IsNullOrEmpty(Model.MoTaChiTiet))
+                                    {
+                                        <div class="content-body">
+                                            @Html.Raw(Model.MoTaChiTiet)
+                                        </div>
+                                    }
+                                    else if (!string.IsNullOrEmpty(Model.ChiTiet))
+                                    {
+                                        <div class="content-body">
+                                            @Html.Raw(Model.ChiTiet)
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="mb-4">@Model.MoTaNgan</p>
+                                        <div class="bg-blue-50 p-6 rounded-xl text-center text-blue-700">
+                                            <i class="fas fa-edit mb-2 text-2xl"></i>
+                                            <p>Nội dung chi tiết đang được cập nhật...</p>
+                                        </div>
+                                    }
+                                </div>
+                                
+                                <!-- Gradient Fade -->
+                                <div id="content-gradient" class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+                            </div>
+                            
+                            <!-- Show More Button -->
+                            <div class="p-4 text-center bg-white relative z-10 border-t border-gray-50 bg-opacity-95 backdrop-blur-sm">
+                                <button onclick="toggleContent()" id="btn-toggle-content" class="px-10 py-2.5 rounded-full border border-blue-600 text-blue-600 font-bold hover:bg-blue-600 hover:text-white transition-all shadow-sm text-sm group flex items-center justify-center gap-2 mx-auto">
+                                    <span>Xem thêm nội dung</span> <i class="fas fa-chevron-down group-hover:translate-y-0.5 transition-transform"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Reviews (Moved here inside left col standard flow) -->
+                        <div id="reviews-content" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:p-8">
+                            <h3 class="text-xl font-bold text-gray-900 mb-6 border-l-4 border-yellow-400 pl-3">Đánh Giá & Nhận Xét</h3>
+                            
+                            <!-- Summary -->
+                            <div class="flex flex-col md:flex-row items-center gap-8 mb-8 bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                                <div class="text-center">
+                                    <div class="text-5xl font-extrabold text-gray-900">
+                                        @(Model.BinhLuans != null && Model.BinhLuans.Any() ? Model.BinhLuans.Average(d => d.SoSao).ToString("0.0") : "5.0")<span class="text-2xl text-gray-400">/5</span>
+                                    </div>
+                                    <div class="text-yellow-400 text-sm gap-1 flex justify-center my-2">
+                                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                    </div>
+                                    <p class="text-gray-500 text-xs font-medium">@(Model.BinhLuans != null ? Model.BinhLuans.Count : 0) đánh giá</p>
+                                </div>
+                                <div class="hidden md:block w-px h-16 bg-gray-200"></div>
+                                <div class="flex-1 text-center md:text-left">
+                                    <p class="text-gray-600 italic mb-3">"Chia sẻ trải nghiệm của bạn về sản phẩm này"</p>
+                                    <button onclick="document.getElementById('review-form').scrollIntoView({behavior: 'smooth'})" class="bg-primary text-white text-sm font-bold px-6 py-2 rounded-lg hover:bg-red-700 transition-colors shadow-lg shadow-red-500/20">
+                                        Viết đánh giá
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- List -->
+                            <div class="space-y-6 mb-12">
+                                @if (Model.BinhLuans != null && Model.BinhLuans.Any())
+                                {
+                                    foreach (var review in Model.BinhLuans.OrderByDescending(d => d.NgayTao).Take(5))
+                                    {
+                                        <div class="group">
+                                            <div class="flex gap-4">
+                                                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm uppercase">
+                                                    @(review.NguoiDung?.HoTen?.Substring(0, 1) ?? "K")
+                                                </div>
+                                                <div class="flex-1">
+                                                    <div class="flex justify-between items-start">
+                                                        <div>
+                                                            <h5 class="font-bold text-gray-900 text-sm">@(review.NguoiDung?.HoTen ?? "Khách hàng")</h5>
+                                                            <div class="text-yellow-400 text-xs my-1">
+                                                                @for (int i = 1; i <= 5; i++) { <i class="@(i <= review.SoSao ? "fas" : "far") fa-star"></i> }
+                                                            </div>
+                                                        </div>
+                                                        <span class="text-xs text-gray-400">@review.NgayTao.ToString("dd/MM/yyyy")</span>
+                                                    </div>
+                                                    <p class="text-gray-700 text-sm mt-1 bg-gray-50 p-3 rounded-lg rounded-tl-none inline-block">@review.NoiDung</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                } 
+                                else 
+                                {
+                                    <div class="text-center py-8 text-gray-400">
+                                        <i class="far fa-comment-dots text-3xl mb-2"></i>
+                                        <p class="text-sm">Chưa có đánh giá nào.</p>
+                                    </div>
+                                }
+                            </div>
+                            
+                            <!-- Form -->
+                            <div id="review-form" class="border-t pt-8">
+                                <h4 class="font-bold text-lg mb-4">Gửi đánh giá của bạn</h4>
+                                @if(User.Identity.IsAuthenticated)
+                                {
+                                    using (Html.BeginForm("Submit", "DanhGia", FormMethod.Post, new { @class = "space-y-4" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="sanPhamId" value="@Model.Id" />
+                                        <div class="flex items-center gap-4">
+                                            <span class="text-sm font-medium">Đánh giá sao:</span>
+                                             <div class="rating-input flex flex-row-reverse justify-end gap-1 text-2xl text-gray-300 hover:text-yellow-400 cursor-pointer">
+                                                <input type="radio" name="soSao" value="5" id="s5" class="hidden peer" checked /><label for="s5" class="hover:text-yellow-400 peer-checked:text-yellow-400 peer-hover:text-yellow-400 transition-colors"><i class="fas fa-star"></i></label>
+                                                <input type="radio" name="soSao" value="4" id="s4" class="hidden peer" /><label for="s4" class="hover:text-yellow-400 peer-checked:text-yellow-400 peer-hover:text-yellow-400 transition-colors"><i class="fas fa-star"></i></label>
+                                                <input type="radio" name="soSao" value="3" id="s3" class="hidden peer" /><label for="s3" class="hover:text-yellow-400 peer-checked:text-yellow-400 peer-hover:text-yellow-400 transition-colors"><i class="fas fa-star"></i></label>
+                                                <input type="radio" name="soSao" value="2" id="s2" class="hidden peer" /><label for="s2" class="hover:text-yellow-400 peer-checked:text-yellow-400 peer-hover:text-yellow-400 transition-colors"><i class="fas fa-star"></i></label>
+                                                <input type="radio" name="soSao" value="1" id="s1" class="hidden peer" /><label for="s1" class="hover:text-yellow-400 peer-checked:text-yellow-400 peer-hover:text-yellow-400 transition-colors"><i class="fas fa-star"></i></label>
+                                            </div>
+                                        </div>
+                                        <textarea name="noiDung" rows="3" class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" placeholder="Viết cảm nhận..."></textarea>
+                                        <button type="submit" class="bg-gray-900 text-white font-bold py-3 px-8 rounded-xl hover:bg-black transition-all">Gửi Đánh Giá</button>
+                                    }
+                                }
+                                else 
+                                {
+                                     <a href="@Url.Action("Login", "Account", new { returnUrl = Request.Url.PathAndQuery })" class="inline-block bg-primary text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-all">
+                                         Đăng nhập để đánh giá
+                                     </a>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Technical Specs (4 cols) -->
+                    <!-- Specs moved up -->
+
+                </div>
+                
+                <!-- Related Products -->
+                @if (ViewBag.RelatedProducts != null && ((List<WebApplication3.Models.SanPham>)ViewBag.RelatedProducts).Any())
+                {
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-gray-900">Sản Phẩm Tương Tự</h3>
+                            <a href="@Url.Action("Index", "Products")" class="text-primary text-sm font-bold hover:underline">Xem Tất Cả <i class="fas fa-arrow-right ml-1"></i></a>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            @foreach (var item in (List<WebApplication3.Models.SanPham>)ViewBag.RelatedProducts)
+                            {
+                                <div class="bg-white rounded-xl p-3 border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all group">
+                                    <a href="@Url.Action("Details", "Products", new { id = item.Id })">
+                                        <div class="aspect-square rounded-lg bg-gray-50 overflow-hidden mb-3 p-2">
+                                            <img src="@item.AnhDaiDien" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform">
+                                        </div>
+                                        <h4 class="font-bold text-gray-800 text-sm mb-1 truncate group-hover:text-primary">@item.TenSanPham</h4>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-primary font-bold">@FormatMoney(item.GiaFlashSale ?? item.GiaKhuyenMai ?? item.Gia)</span>
+                                            @if(item.GiaFlashSale.HasValue || item.GiaKhuyenMai.HasValue) {
+                                                <span class="text-xs text-gray-400 line-through">@FormatMoney(item.Gia)</span>
+                                            }
+                                        </div>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <!-- Right Column: Info & Actions (4 cols) - Sticky -->
+            <div class="lg:col-span-4">
+                <div class="sticky top-24 space-y-6 max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar pr-2">
+                    
+                    <!-- Product Actions Card -->
+                    <div class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 p-4">
+                        
+                        <div class="mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-1 rounded">@Model.DanhMuc.TenDanhMuc</span>
+                            <h1 class="text-xl font-extrabold text-gray-900 mt-2 leading-snug">@Model.TenSanPham</h1>
+                        </div>
+
+                        <!-- Rating summary -->
+                        <div class="flex items-center gap-2 mb-3 text-sm">
+                            <div class="flex text-yellow-500">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-gray-400">(@(Model.BinhLuans != null ? Model.BinhLuans.Count : 0) đánh giá)</span>
+                            <span class="w-1 h-1 bg-gray-300 rounded-full mx-1"></span>
+                            <span class="text-green-600 font-bold">Còn hàng</span>
+                        </div>
+
+                        <!-- Price Box -->
+                        <div class="bg-gray-50 rounded-xl p-3 mb-4 border border-gray-100">
+                            @if(Model.IsFlashSale && Model.GiaFlashSale.HasValue) {
+                                  <div class="flex flex-col">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-red-600 font-bold text-xs uppercase animate-pulse">Flash Sale đang diễn ra</span>
+                                        <div class="text-xs font-mono bg-red-100 text-red-600 px-2 rounded"
+                                             x-data="{
+                                                 endTime: new Date('@(Model.NgayKetThucFlashSale.HasValue ? Model.NgayKetThucFlashSale.Value.ToString("yyyy-MM-ddTHH:mm:ss") : DateTime.Now.Date.AddDays(1).ToString("yyyy-MM-ddTHH:mm:ss"))').getTime(),
+                                                 timer: null,
+                                                 timeStr: 'Loading...',
+                                                 init() {
+                                                     this.timer = setInterval(() => {
+                                                         const now = new Date().getTime();
+                                                         const distance = this.endTime - now;
+                                                         if (distance < 0) {
+                                                             this.timeStr = 'Đã kết thúc';
+                                                             clearInterval(this.timer);
+                                                             return;
+                                                         }
+                                                         const hours = Math.floor(distance / (1000 * 60 * 60));
+                                                         const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                                                         const secs = Math.floor((distance % (1000 * 60)) / 1000);
+                                                         this.timeStr = `Kết thúc: ${hours}:${mins < 10 ? '0'+mins : mins}:${secs < 10 ? '0'+secs : secs}`;
+                                                     }, 1000);
+                                                 }
+                                             }"
+                                             x-text="timeStr">
+                                             Kết thúc: ...
+                                        </div>
+                                    </div>
+                                    <div class="flex items-end gap-3 flex-wrap">
+                                        <span class="text-2xl font-extrabold text-red-600">@FormatMoney(Model.GiaFlashSale.Value)</span>
+                                        <span class="text-sm text-gray-400 line-through mb-1">@FormatMoney(Model.Gia)</span>
+                                        <span class="bg-red-600 text-white font-bold text-xs px-2 py-1 rounded mb-1.5">-@((int)((1 - Model.GiaFlashSale.Value/Model.Gia)*100))%</span>
+                                    </div>
+                                </div>
+                            } else if (Model.GiaKhuyenMai.HasValue) {
+                                 <div class="flex items-end gap-3">
+                                    <span class="text-2xl font-extrabold text-red-600">@FormatMoney(Model.GiaKhuyenMai.Value)</span>
+                                    <span class="text-sm text-gray-400 line-through mb-1">@FormatMoney(Model.Gia)</span>
+                                </div>
+                            } else {
+                                <span class="text-2xl font-extrabold text-primary">@FormatMoney(Model.Gia)</span>
+                            }
+                        </div>
+                        
+                        <!-- Short Desc -->
+                        <p class="text-gray-600 text-sm mb-4 leading-relaxed line-clamp-3">@Model.MoTaNgan</p>
+
+                        <!-- Add To Cart Form -->
+                        @using (Html.BeginForm("ThemVaoGio", "GioHang", FormMethod.Post))
+                        {
+                            <input type="hidden" name="sanPhamId" value="@Model.Id" />
+                            
+                            <div class="space-y-4" x-data="{ qty: 1, maxStock: @Model.SoLuong }">
+                                <!-- Qty -->
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Số lượng <span class="text-gray-400 font-normal normal-case">(Có sẵn: @Model.SoLuong)</span></label>
+                                    <div class="flex flex-row items-stretch border border-gray-300 rounded-lg w-32 h-10 bg-white hover:border-primary transition-colors overflow-hidden">
+                                        <button class="w-10 h-full flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-50 transition-colors focus:outline-none" type="button" @@click="qty > 1 ? qty-- : qty = 1">
+                                            <i class="fas fa-minus text-xs"></i>
+                                        </button>
+                                        <input type="number" name="soLuong" 
+                                               class="flex-1 w-full text-center font-bold text-gray-900 border-none focus:ring-0 p-0 text-sm h-full appearance-none m-0 bg-transparent" 
+                                               x-model.number="qty" id="quantity" min="1" :max="maxStock" @@change="if(qty > maxStock) { qty = maxStock; alert('Số lượng không thể vượt quá giới hạn tồn kho!'); }">
+                                        <button class="w-10 h-full flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-50 transition-colors focus:outline-none" type="button" @@click="if(qty < maxStock) { qty++; } else { alert('Số lượng muốn mua vượt quá tồn kho!'); }">
+                                            <i class="fas fa-plus text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Buttons -->
+                                <div class="flex flex-col gap-3 pt-2">
+                                    <div class="flex gap-3">
+                                        <button type="button" @@click="if(qty > maxStock) { alert('Số lượng vượt quá tồn kho!'); } else { addToCart(@Model.Id, qty); }" class="flex-1 bg-white border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2">
+                                            <i class="fas fa-cart-plus"></i> Thêm Vào Giỏ
+                                        </button>
+                                        <button type="button" onclick="toggleWishlist(@Model.Id)" class="w-14 bg-white border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 rounded-xl flex items-center justify-center text-xl transition-all shadow-sm active:scale-95" id="wishlist-btn-@Model.Id">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                    </div>
+                                    <button type="button" @@click="if(qty > maxStock) { alert('Số lượng vượt quá tồn kho!'); } else { buyNow(@Model.Id, qty); }" class="w-full bg-gradient-to-r from-[#d70018] to-rose-600 text-white font-bold py-3.5 rounded-xl shadow-lg hover:shadow-red-500/30 hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
+                                        <i class="fas fa-bolt"></i> Mua Ngay
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Policy Info -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 space-y-4">
+                         <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0 mt-1"><i class="fas fa-truck text-xs"></i></div>
+                            <div>
+                                <h6 class="font-bold text-gray-900 text-sm">Miễn Phí Vận Chuyển</h6>
+                                <p class="text-xs text-gray-500">Cho đơn hàng từ 1.000.000đ</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 flex-shrink-0 mt-1"><i class="fas fa-shield-alt text-xs"></i></div>
+                            <div>
+                                <h6 class="font-bold text-gray-900 text-sm">Bảo Hành Chính Hãng</h6>
+                                <p class="text-xs text-gray-500">12 tháng tại trung tâm ủy quyền</p>
+                            </div>
+                        </div>
+                         <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 flex-shrink-0 mt-1"><i class="fas fa-sync text-xs"></i></div>
+                            <div>
+                                <h6 class="font-bold text-gray-900 text-sm">Đổi Trả Dễ Dàng</h6>
+                                <p class="text-xs text-gray-500">7 ngày đầu nếu lỗi nhà sản xuất</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recently Viewed (Bottom) -->
+         @if (ViewBag.RecentlyViewed != null && ((List<WebApplication3.Models.SanPham>)ViewBag.RecentlyViewed).Any())
+        {
+            <div class="mt-16 pt-8 border-t border-gray-200">
+                <h3 class="text-xl font-bold text-gray-900 mb-6">Đã Xem Gần Đây</h3>
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                    @foreach (var item in (List<WebApplication3.Models.SanPham>)ViewBag.RecentlyViewed)
+                    {
+                        <a href="@Url.Action("Details", "Products", new { id = item.Id })" class="group block">
+                            <div class="aspect-square rounded-xl bg-white border border-gray-100 hover:border-gray-300 overflow-hidden mb-2 p-3 transition-colors">
+                                 <img src="@item.AnhDaiDien" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform">
+                            </div>
+                            <h4 class="text-xs font-semibold text-gray-700 truncate group-hover:text-black">@item.TenSanPham</h4>
+                            <span class="text-xs font-bold text-primary">@FormatMoney(item.Gia)</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // --- 1. Content Toggle Logic (Show More / Show Less) ---
+        function toggleContent() {
+            const content = document.getElementById('main-content');
+            const gradient = document.getElementById('content-gradient');
+            const btn = document.getElementById('btn-toggle-content');
+            const btnText = btn.querySelector('span');
+            const btnIcon = btn.querySelector('i');
+
+            if (content.style.maxHeight === '750px') {
+                // Expand
+                content.style.maxHeight = content.scrollHeight + 'px';
+                gradient.classList.add('hidden');
+                btnText.innerText = 'Thu gọn nội dung';
+                btnIcon.classList.remove('fa-chevron-down');
+                btnIcon.classList.add('fa-chevron-up');
+            } else {
+                // Collapse
+                content.style.maxHeight = '750px';
+                gradient.classList.remove('hidden');
+                btnText.innerText = 'Xem thêm nội dung';
+                btnIcon.classList.remove('fa-chevron-up');
+                btnIcon.classList.add('fa-chevron-down');
+                document.getElementById('details-section').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // --- 2. Gallery Logic ---
+        function updateMainImage(thumb, src) {
+            // Update Main Image
+            const mainImg = document.getElementById('mainImage');
+            mainImg.style.opacity = '0.5';
+            setTimeout(() => {
+                mainImg.src = src;
+                mainImg.style.opacity = '1';
+            }, 150);
+
+            // Update Thumb Styles
+            document.querySelectorAll('.thumbnail-item').forEach(el => {
+                el.classList.remove('border-primary');
+                el.classList.add('border-transparent');
+            });
+            thumb.classList.remove('border-transparent');
+            thumb.classList.add('border-primary');
+        }
+
+
+
+        // --- 4. Wishlist Logic (Preserved) ---
+        function toggleWishlist(id) {
+            $.post('/YeuThich/Toggle', { sanPhamId: id }, function(res) {
+                if (res.success) {
+                    var btn = $('#wishlist-btn-' + id);
+                    var icon = btn.find('i');
+                    if (res.isAdded) {
+                        icon.removeClass('far').addClass('fas text-red-500');
+                        btn.addClass('border-red-200 bg-red-50');
+                    } else {
+                        icon.removeClass('fas text-red-500').addClass('far');
+                         btn.removeClass('border-red-200 bg-red-50');
+                    }
+                } else {
+                    alert('Vui lòng đăng nhập để sử dụng tính năng này.');
+                     window.location.href = '/Account/Login?returnUrl=' + window.location.pathname;
+                }
+            }).fail(function() {
+                 alert('Vui lòng đăng nhập để sử dụng tính năng này.');
+                 window.location.href = '/Account/Login?returnUrl=' + window.location.pathname;
+            });
+        }
+    </script>
+    
+    <!-- CSS for Rich Content -->
+    <style>
+        .content-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 1.5rem auto;
+            display: block;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .content-body h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        .content-body h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #374151;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .content-body p {
+            margin-bottom: 1rem;
+            line-height: 1.8;
+            color: #4b5563;
+        }
+        .content-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+            color: #4b5563;
+        }
+        .content-body li {
+            margin-bottom: 0.5rem;
+        }
+        .content-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+        .content-body th, .content-body td {
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem;
+        }
+        .content-body th {
+            background-color: #f9fafb;
+            font-weight: 600;
+        }
+    </style>
+}

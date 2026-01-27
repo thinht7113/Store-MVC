@@ -1,0 +1,41 @@
+@model WebApplication3.Models.ExternalLoginConfirmationViewModel
+@{
+    ViewBag.Title = "Đăng ký";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            Hoàn tất đăng ký
+        </h2>
+        <p class="mt-2 text-center text-sm text-gray-600">
+            Bạn đã xác thực thành công với <strong>@ViewBag.LoginProvider</strong>.
+            Vui lòng xác nhận email bên dưới để hoàn tất việc tạo tài khoản.
+        </p>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+            @using (Html.BeginForm("ExternalLoginConfirmation", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { role = "form", @class = "space-y-6" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-red-500 text-sm text-center bg-red-50 p-2 rounded-lg" })
+
+                <div>
+                    <label for="Email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <div class="mt-1">
+                        @Html.TextBoxFor(m => m.Email, new { @class = "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm" })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-red-500 text-xs mt-1" })
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                        Đăng ký
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

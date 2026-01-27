@@ -1,0 +1,120 @@
+@{
+    ViewBag.Title = "Báo Cáo Doanh Thu";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var topProducts = ViewBag.TopProducts as List<WebApplication3.Areas.Admin.Controllers.TopProductViewModel>;
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Báo Cáo Kinh Doanh</h1>
+    <a href="#" onclick="window.print()" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i class="fas fa-download fa-sm text-white-50"></i> Xuất Báo Cáo</a>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Earnings (Today) Card Example -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Doanh Thu Hôm Nay</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0}", ViewBag.RevenueToday) ₫</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+
+    <!-- Top Products -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top 5 Sản Phẩm Bán Chạy</h6>
+            </div>
+            <div class="card-body">
+                @if (topProducts != null)
+                {
+                    foreach (var item in topProducts)
+                    {
+                        <h4 class="small font-weight-bold">@item.TenSanPham <span class="float-right">@string.Format("{0:N0}", item.DoanhThu)</span></h4>
+                        <div class="progress mb-4">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+     <!-- Chart Placeholder -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Biểu Đồ Tăng Trưởng</h6>
+            </div>
+            <div class="card-body">
+                 <div class="chart-area" style="height: 300px;">
+                     <canvas id="detailedRevenueChart"></canvas>
+                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            fetch('/Admin/Stats/GetRevenueData?days=30') // Get 30 days
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('detailedRevenueChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Doanh Thu (VNĐ)',
+                            data: data.values,
+                            backgroundColor: '#4e73df',
+                            hoverBackgroundColor: '#2e59d9',
+                            borderColor: '#4e73df',
+                            borderRadius: 4,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+                                ticks: { callback: function(value) { return value.toLocaleString() + ' ₫'; } }
+                            },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                             tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) { label += ': '; }
+                                        if (context.parsed.y !== null) { label += new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.parsed.y); }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

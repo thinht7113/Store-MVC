@@ -1,0 +1,78 @@
+@model WebApplication3.Models.SanPham
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Image Slider (Simplified) -->
+    <div class="relative group">
+        <div class="aspect-square rounded-2xl overflow-hidden bg-white flex items-center justify-center border border-gray-100 shadow-inner">
+             <img src="@(string.IsNullOrEmpty(Model.AnhDaiDien) ? "/Content/no-image.png" : Model.AnhDaiDien)" 
+                  alt="@Model.TenSanPham" 
+                  class="object-contain max-h-full max-w-full hover:scale-110 transition-transform duration-500">
+        </div>
+        <div class="absolute top-2 left-2">
+            @if (Model.GiaKhuyenMai.HasValue && Model.Gia > 0)
+            {
+                var discount = 100 - (int)((Model.GiaKhuyenMai / Model.Gia) * 100);
+                 <span class="bg-[#d70018] text-white text-xs font-bold px-2 py-1 rounded shadow-sm">-@discount%</span>
+            }
+        </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="flex flex-col h-full">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2 leading-tight">@Model.TenSanPham</h2>
+        
+        <!-- Ratings -->
+        <div class="flex items-center gap-2 mb-4">
+            <div class="flex text-yellow-400 text-xs">
+                 <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+            </div>
+            <span class="text-xs text-gray-500">(12 đánh giá)</span>
+        </div>
+
+        <!-- Price -->
+        <div class="mb-6">
+            @if (Model.GiaFlashSale.HasValue)
+            {
+                <div class="flex items-end gap-3">
+                    <span class="text-3xl font-extrabold text-[#d70018]">@Model.GiaFlashSale.Value.ToString("N0")₫</span>
+                    <span class="text-sm text-gray-400 line-through mb-1">@Model.Gia.ToString("N0")₫</span>
+                </div>
+                <div class="text-[#d70018] text-xs font-bold mt-1 flex items-center gap-1">
+                    <i class="fas fa-bolt animate-pulse"></i> FLASH SALE
+                </div>
+            }
+            else if (Model.GiaKhuyenMai.HasValue)
+            {
+                <div class="flex items-end gap-3">
+                    <span class="text-3xl font-extrabold text-[#d70018]">@Model.GiaKhuyenMai.Value.ToString("N0")₫</span>
+                    <span class="text-sm text-gray-400 line-through mb-1">@Model.Gia.ToString("N0")₫</span>
+                </div>
+            }
+            else
+            {
+                 <span class="text-3xl font-extrabold text-[#d70018]">@Model.Gia.ToString("N0")₫</span>
+            }
+        </div>
+
+        <!-- Specs Teaser -->
+        <div class="bg-gray-50 rounded-xl p-4 mb-6 text-sm text-gray-600 border border-gray-100">
+            @Html.Raw(Model.MoTaNgan ?? "Đang cập nhật thông số...")
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-auto grid grid-cols-2 gap-3" x-data="{ qty: 1 }">
+             <div class="col-span-2 flex items-center justify-between bg-gray-100 rounded-lg p-1 w-32 mb-4">
+                 <button x-on:click="qty > 1 ? qty-- : null" class="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-white rounded shadow-sm transition-all">-</button>
+                 <span x-text="qty" class="font-bold text-gray-800"></span>
+                 <button x-on:click="qty++" class="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-white rounded shadow-sm transition-all">+</button>
+             </div>
+
+             <button x-on:click="buyNow(@Model.Id, qty)" class="col-span-2 md:col-span-1 bg-gradient-to-r from-[#d70018] to-red-600 text-white font-bold py-3.5 rounded-xl shadow-lg hover:shadow-red-500/30 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                 <i class="fas fa-bolt"></i> Mua Ngay
+             </button>
+             <a href="@Url.Action("Details", "Products", new { id = Model.Id })" class="col-span-2 md:col-span-1 border-2 border-primary/10 text-primary font-bold py-3.5 rounded-xl hover:bg-blue-50 transition-colors flex items-center justify-center">
+                 Xem Chi Tiết
+             </a>
+        </div>
+    </div>
+</div>

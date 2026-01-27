@@ -1,0 +1,81 @@
+@model WebApplication3.Models.SanPham
+
+@{
+    ViewBag.Title = "Gửi Email Marketing";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Tạo Chiến Dịch Email Marketing</h1>
+    <a href="@Url.Action("Index")" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+        <i class="fas fa-arrow-left fa-sm text-white-50"></i> Quay lại
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Thông Tin Gửi Mail</h6>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("SendCampaign", "Newsletters", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Chọn Sản Phẩm Cần Quảng Bá</label>
+                        @Html.DropDownList("SanPhamId", (SelectList)ViewBag.SanPhams, "-- Chọn sản phẩm --", new { @class = "form-control select2", required = "required" })
+                        <div class="form-text">Hệ thống sẽ tự động lấy hình ảnh và giá của sản phẩm này.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tiêu Đề Email (Subject)</label>
+                        <input type="text" name="Subject" class="form-control" placeholder="Để trống sẽ dùng tên sản phẩm..." />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Lời Nhắn (Custom Message)</label>
+                        <textarea name="CustomMessage" class="form-control" rows="4" placeholder="Nhập lời mở đầu cho email..."></textarea>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Lưu ý: Email sẽ được gửi ngay lập tức cho toàn bộ danh sách đăng ký đang hoạt động. Vui lòng kiểm tra kỹ trước khi gửi.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100" onclick="return confirm('Bạn có chắc chắn muốn gửi email này không?');">
+                        <i class="fas fa-paper-plane me-2"></i> Gửi Ngay
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+         <div class="card shadow mb-4">
+            <div class="card-header py-3 border-left-info">
+                <h6 class="m-0 font-weight-bold text-info">Hướng Dẫn</h6>
+            </div>
+            <div class="card-body">
+                <p>Tính năng này cho phép bạn gửi email quảng bá sản phẩm mới đến danh sách khách hàng đã đăng ký nhận tin (Subscribers).</p>
+                <ul>
+                    <li><strong>Sản phẩm:</strong> Chọn sản phẩm muốn giới thiệu.</li>
+                    <li><strong>Hình ảnh & Giá:</strong> Được lấy tự động từ sản phẩm đã chọn.</li>
+                    <li><strong>Link:</strong> Button "Mua Ngay" sẽ trỏ trực tiếp về trang chi tiết sản phẩm.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2({
+                theme: 'bootstrap-5'
+            });
+        });
+    </script>
+}

@@ -1,0 +1,83 @@
+@model WebApplication3.Models.SanPham
+
+@{
+    ViewBag.Title = "Chi Tiết Sản Phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Chi Tiết Sản Phẩm</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-dashboard p-4">
+            <dl class="row">
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TenSanPham)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.TenSanPham)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.BiDanh)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.BiDanh)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DanhMuc.TenDanhMuc)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.DanhMuc.TenDanhMuc)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Gia)</dt>
+                <dd class="col-sm-9">@Model.Gia.ToString("N0") đ</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.GiaKhuyenMai)</dt>
+                <dd class="col-sm-9">
+                    @if (Model.GiaKhuyenMai.HasValue)
+                    {
+                        @Model.GiaKhuyenMai.Value.ToString("N0") <span>đ</span>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.SoLuong)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.SoLuong)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.AnhDaiDien)</dt>
+                <dd class="col-sm-9">
+                    @if (!string.IsNullOrEmpty(Model.AnhDaiDien))
+                    {
+                        <img src="@Model.AnhDaiDien" alt="@Model.TenSanPham" style="max-width: 200px; border-radius: 5px;" />
+                    }
+                </dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.MoTaNgan)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.MoTaNgan)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.MoTaChiTiet)</dt>
+                <dd class="col-sm-9">@Html.Raw(Model.MoTaChiTiet)</dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TrangThai)</dt>
+                <dd class="col-sm-9">
+                    @if (Model.TrangThai)
+                    {
+                        <span class="badge bg-success">Hiển thị</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Ẩn</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.NgayTao)</dt>
+                <dd class="col-sm-9">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+
+            <div class="mt-4">
+                <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning">
+                    <i class="fas fa-edit me-2"></i> Sửa
+                </a>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Quay Lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

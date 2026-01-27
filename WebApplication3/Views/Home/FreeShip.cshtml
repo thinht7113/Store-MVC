@@ -1,0 +1,48 @@
+@{
+    ViewBag.Title = "Chính Sách FreeShip";
+}
+
+<div class="bg-blue-50 py-8 min-h-screen">
+    <div class="max-w-4xl mx-auto px-4">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-blue-600 p-6 text-center text-white">
+                <i class="fas fa-shipping-fast text-5xl mb-4"></i>
+                <h1 class="text-3xl font-bold">Chính Sách Miễn Phí Vận Chuyển</h1>
+                <p class="mt-2 text-blue-100">Mua sắm thả ga - Không lo về giá ship</p>
+            </div>
+            
+            <div class="p-8 space-y-6">
+                <div class="flex gap-4">
+                    <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-xl">1</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Đơn hàng từ 10.000.000đ</h3>
+                        <p class="text-gray-600">Miễn phí vận chuyển 100% cho mọi đơn hàng có giá trị từ 10 triệu đồng trở lên trên toàn quốc.</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-xl">2</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Đơn hàng trong nội thành</h3>
+                        <p class="text-gray-600">Miễn phí giao hàng hỏa tốc trong 2h cho các đơn hàng trong nội thành Hà Nội và TP.HCM.</p>
+                    </div>
+                </div>
+
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <h4 class="font-bold text-yellow-800 mb-2"><i class="fas fa-star text-yellow-600 mr-2"></i>Lưu ý:</h4>
+                    <ul class="list-disc list-inside text-sm text-yellow-700 space-y-1">
+                        <li>Áp dụng cho tất cả sản phẩm chính hãng.</li>
+                        <li>Đơn vị vận chuyển: Giao Hàng Nhanh, Viettel Post, J&T Express.</li>
+                        <li>Thời gian giao hàng dự kiến: 1-3 ngày tùy khu vực.</li>
+                    </ul>
+                </div>
+
+                <div class="text-center mt-8">
+                    <a href="@Url.Action("Index", "Products")" class="inline-block bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        Mua Sắm Ngay
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

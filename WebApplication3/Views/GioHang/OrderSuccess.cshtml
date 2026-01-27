@@ -1,0 +1,55 @@
+@{
+    ViewBag.Title = "Đặt Hàng Thành Công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="bg-gray-50 min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full text-center">
+        
+        <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12 relative overflow-hidden">
+            <!-- Background Decoration -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-green-400 to-blue-500"></div>
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-green-100 rounded-full blur-2xl opacity-50"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-50"></div>
+
+            <!-- Success Icon -->
+            <div class="mb-8 relative z-10">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto animate-bounce-short">
+                    <i class="fas fa-check text-4xl text-green-600"></i>
+                </div>
+            </div>
+
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-2 relative z-10">Thành Công!</h2>
+            <p class="text-gray-500 mb-8 relative z-10">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được tiếp nhận và xử lý.</p>
+
+            <div class="bg-gray-50 rounded-2xl p-6 mb-8 relative z-10 border border-gray-100">
+                <p class="text-sm text-gray-500 mb-1">Mã đơn hàng của bạn</p>
+                <div class="text-2xl font-bold text-primary tracking-wider">#@ViewBag.OrderId</div>
+                <p class="text-xs text-gray-400 mt-2">Vui lòng lưu lại mã đơn để tra cứu.</p>
+            </div>
+
+            <div class="space-y-3 relative z-10">
+                @if (User.Identity.IsAuthenticated)
+                {
+                     <a href="@Url.Action("ChiTietDonHang", "KhachHang", new { id = ViewBag.OrderId })" class="block w-full bg-primary hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:-translate-y-1">
+                        Xem Chi Tiết Đơn Hàng
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Index", "Tracking", new { orderId = ViewBag.OrderId })" class="block w-full bg-primary hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:-translate-y-1">
+                        Tra Cứu Đơn Hàng
+                    </a>
+                }
+                
+                <a href="@Url.Action("Index", "Home")" class="block w-full bg-white text-gray-700 font-bold py-3 px-6 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all">
+                    Tiếp Tục Mua Sắm
+                </a>
+            </div>
+        </div>
+        
+        <div class="mt-8 text-center text-sm text-gray-500">
+            <p>Cần hỗ trợ? <a href="@Url.Action("LienHe", "Home")" class="text-primary hover:underline font-bold">Liên hệ ngay</a></p>
+        </div>
+    </div>
+</div>

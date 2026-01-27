@@ -1,0 +1,101 @@
+@model WebApplication3.Models.PhieuThuChi
+
+@{
+    ViewBag.Title = "Chỉnh Sửa Phiếu";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="page-heading">
+    <div class="page-title">
+        <div class="row">
+            <div class="col-12 col-md-6 order-md-1 order-last">
+                <h3>Chỉnh Sửa Phiếu</h3>
+            </div>
+            <div class="col-12 col-md-6 order-md-2 order-first">
+                <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "PhieuThuChi")">Thu Chi</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Chỉnh Sửa</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <section id="basic-vertical-layouts">
+        <div class="row match-height">
+            <div class="col-md-8 col-12 mx-auto">
+                <div class="card">
+                    <div class="card-content">
+                        <div class="card-body">
+                            @using (Html.BeginForm()) 
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.HiddenFor(model => model.Id)
+                                @Html.HiddenFor(model => model.NgayTao)
+                                @Html.HiddenFor(model => model.NguoiTao)
+                                
+                                <div class="form-body">
+                                    <div class="row">
+                                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                                        
+                                        <div class="col-12 mb-4">
+                                            <h6>Loại Phiếu:</h6>
+                                            <div class="form-check form-check-inline">
+                                                @Html.RadioButtonFor(m => m.LaPhieuThu, true, new { @class = "form-check-input", id = "thu" })
+                                                <label class="form-check-label text-success fw-bold" for="thu">Phiếu Thu</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                @Html.RadioButtonFor(m => m.LaPhieuThu, false, new { @class = "form-check-input", id = "chi" })
+                                                <label class="form-check-label text-danger fw-bold" for="chi">Phiếu Chi</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="form-group has-icon-left">
+                                                <label for="SoTien">Số Tiền</label>
+                                                <div class="position-relative">
+                                                    @Html.EditorFor(model => model.SoTien, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập số tiền..." } })
+                                                    <div class="form-control-icon">
+                                                        <i class="fas fa-dollar-sign"></i>
+                                                    </div>
+                                                </div>
+                                                @Html.ValidationMessageFor(model => model.SoTien, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-12">
+                                            <div class="form-group has-icon-left">
+                                                <label for="LyDo">Lý Do / Nội Dung</label>
+                                                <div class="position-relative">
+                                                     @Html.EditorFor(model => model.LyDo, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập lý do thu/chi..." } })
+                                                    <div class="form-control-icon">
+                                                        <i class="fas fa-pen"></i>
+                                                    </div>
+                                                </div>
+                                                @Html.ValidationMessageFor(model => model.LyDo, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="form-group">
+                                                <label for="GhiChu">Ghi Chú Thêm (Tùy chọn)</label>
+                                                @Html.TextAreaFor(model => model.GhiChu, new { @class = "form-control", rows = "3" })
+                                                @Html.ValidationMessageFor(model => model.GhiChu, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 d-flex justify-content-end mt-4">
+                                            <a href="@Url.Action("Index")" class="btn btn-light-secondary me-2 mb-1">Hủy</a>
+                                            <button type="submit" class="btn btn-primary me-1 mb-1">Cập Nhật</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

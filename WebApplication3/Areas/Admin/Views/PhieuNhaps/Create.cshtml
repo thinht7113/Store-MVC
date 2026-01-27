@@ -1,0 +1,175 @@
+@model WebApplication3.Models.PhieuNhap
+
+@{
+    ViewBag.Title = "Lập Phiếu Nhập Kho";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var products = ViewBag.SanPhams as IEnumerable<dynamic>;
+}
+
+@using (Html.BeginForm()) 
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="row">
+        <!-- Master Info -->
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Thông Tin Phiếu</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nhà Cung Cấp</label>
+                        @Html.DropDownList("NhaCungCapId", null, htmlAttributes: new { @class = "form-select" })
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ghi Chú</label>
+                        @Html.TextAreaFor(model => model.GhiChu, new { @class = "form-control", rows = 3 })
+                    </div>
+                    <div class="alert alert-info small">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Hệ thống sẽ tự động cộng số lượng tồn kho và cập nhật giá vốn bình quân gia quyền.
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save me-2"></i>Lưu Phiếu Nhập</button>
+                    <a href="@Url.Action("Index")" class="btn btn-light w-100 mt-2">Hủy Bỏ</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Chi Tiết Sản Phẩm</h6>
+                    <button type="button" class="btn btn-success btn-sm" id="btnAddProduct"><i class="fas fa-plus me-1"></i>Thêm Dòng</button>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-bordered mb-0" id="tblDetails">
+                        <thead class="bg-light">
+                            <tr>
+                                <th style="width: 40%">Sản Phẩm</th>
+                                <th style="width: 15%">Số Lượng</th>
+                                <th style="width: 20%">Giá Nhập</th>
+                                <th style="width: 20%">Thành Tiền</th>
+                                <th style="width: 5%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows will be added here -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold bg-light">
+                                <td colspan="3" class="text-end">TỔNG CỘNG:</td>
+                                <td colspan="2" id="grandTotal" class="text-primary">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script>
+        // Product Data for Dropdown
+        var products = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(products));
+
+        $(document).ready(function () {
+            // Add initial row
+            addRow();
+
+            $('#btnAddProduct').click(function () {
+                addRow();
+            });
+
+            // Remove row
+            $(document).on('click', '.btn-remove', function () {
+                $(this).closest('tr').remove();
+                calculateTotal();
+                reindexRows();
+            });
+
+            // Input Change Event (Delegated)
+            $(document).on('input', '.input-qty, .input-price', function () {
+                var row = $(this).closest('tr');
+                var qty = parseInt(row.find('.input-qty').val()) || 0;
+                var price = parseFloat(row.find('.input-price').val()) || 0;
+                var total = qty * price;
+                
+                row.find('.input-total').val(total); // Hidden input for binding if needed? No, calc logic typically doesn't bind calc fields but good for display
+                row.find('.cell-total').text(formatCurrency(total));
+                row.find('.hidden-total').val(total); // Bind to model
+                
+                calculateTotal();
+            });
+
+             // Product Change Event (Populate Price Suggestion)
+            $(document).on('change', '.select-product', function () {
+                var productId = $(this).val();
+                var selectedProduct = products.find(p => p.Id == productId);
+                if (selectedProduct) {
+                    var row = $(this).closest('tr');
+                    // Suggest existing Cost Price (GiaGoc)
+                    if(selectedProduct.GiaGoc) {
+                        row.find('.input-price').val(selectedProduct.GiaGoc);
+                        row.find('.input-price').trigger('input');
+                    }
+                }
+            });
+        });
+
+        function addRow() {
+            var index = $('#tblDetails tbody tr').length;
+            var options = '<option value="">-- Chọn sản phẩm --</option>';
+            products.forEach(p => {
+                options += `<option value="${p.Id}">${p.TenSanPham}</option>`;
+            });
+
+            var html = `
+                <tr>
+                    <td>
+                        <select class="form-select select-product" name="ChiTietPhieuNhaps[${index}].SanPhamId" required>
+                            ${options}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" class="form-control input-qty" name="ChiTietPhieuNhaps[${index}].SoLuong" value="1" min="1" required>
+                    </td>
+                    <td>
+                        <input type="number" class="form-control input-price" name="ChiTietPhieuNhaps[${index}].GiaNhap" value="0" min="0" required>
+                    </td>
+                    <td>
+                        <span class="cell-total fw-bold text-dark">0</span>
+                        <input type="hidden" class="hidden-total" name="ChiTietPhieuNhaps[${index}].ThanhTien" value="0">
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm btn-remove"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+            $('#tblDetails tbody').append(html);
+        }
+
+        function reindexRows() {
+            $('#tblDetails tbody tr').each(function (i) {
+                $(this).find('select').attr('name', `ChiTietPhieuNhaps[${i}].SanPhamId`);
+                $(this).find('.input-qty').attr('name', `ChiTietPhieuNhaps[${i}].SoLuong`);
+                $(this).find('.input-price').attr('name', `ChiTietPhieuNhaps[${i}].GiaNhap`);
+                $(this).find('.hidden-total').attr('name', `ChiTietPhieuNhaps[${i}].ThanhTien`);
+            });
+        }
+
+        function calculateTotal() {
+            var grandTotal = 0;
+            $('.hidden-total').each(function () {
+                grandTotal += parseFloat($(this).val()) || 0;
+            });
+            $('#grandTotal').text(formatCurrency(grandTotal));
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+    </script>
+}

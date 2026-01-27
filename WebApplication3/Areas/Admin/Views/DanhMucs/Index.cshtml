@@ -1,0 +1,62 @@
+@model IEnumerable<WebApplication3.Models.DanhMuc>
+
+@{
+    ViewBag.Title = "Quản Lý Danh Mục";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Danh Sách Danh Mục</h6>
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Thêm Mới</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead class="bg-light">
+                    <tr>
+                        <th width="50">#</th>
+                        <th>Tên Danh Mục</th>
+                        <th>Bí Danh</th>
+                        <th>Thứ Tự</th>
+                        <th>Trạng Thái</th>
+                        <th width="150">Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model) {
+                    <tr>
+                        <td class="text-center text-muted">@item.Id</td>
+                        <td class="fw-bold text-primary">
+                            @if (item.DanhMucChaId != null)
+                            {
+                                <span class="text-gray-400 ms-4">└── </span>
+                            }
+                            @Html.DisplayFor(modelItem => item.TenDanhMuc)
+                        </td>
+                        <td class="text-muted small">
+                            @Html.DisplayFor(modelItem => item.BiDanh)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ThuTu)
+                        </td>
+                        <td>
+                            @if(item.TrangThai) {
+                                <span class="badge bg-success">Hiển thị</span>
+                            } else {
+                                <span class="badge bg-secondary">Ẩn</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="@Url.Action("Edit", new { id=item.Id })" class="btn btn-warning btn-sm" title="Sửa"><i class="fas fa-edit"></i></a>
+                                <a href="@Url.Action("Delete", new { id=item.Id })" class="btn btn-danger btn-sm" title="Xóa" onclick="return confirm('Bạn có chắc muốn xóa danh mục này?');"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
