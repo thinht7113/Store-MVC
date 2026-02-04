@@ -2,7 +2,6 @@
 
 Hệ thống thương mại điện tử chuyên kinh doanh các sản phẩm công nghệ (Điện thoại, Laptop, Phụ kiện), được xây dựng trên nền tảng **ASP.NET MVC 5**. Dự án tập trung vào trải nghiệm mua sắm của khách hàng cùng với hệ thống quản trị (Admin/ERP) mạnh mẽ với các tính năng quản lý kho, tài chính và marketing.
 
-![TechStore Banner](WebApplication3/Content/Uploads/desk_title_banner_gvgs_png_fa878e3e02-removebg-preview.png)
 
 ## 🚀 Tính năng nổi bật (Key Features)
 
@@ -47,7 +46,7 @@ Hệ thống thương mại điện tử chuyên kinh doanh các sản phẩm c�
 
 1.  **Clone repository:**
     ```bash
-    git clone [https://github.com/thinht7113/store-mvc.git](https://github.com/thinht7113/store-mvc.git)
+    git clone [https://github.com/thinht7113/E-commerce-Web-Application-MVC.git](https://github.com/thinht7113/store-mvc.git)
     ```
 2.  **Mở dự án:**
     * Khởi động Visual Studio (khuyên dùng bản 2019 hoặc 2022).
@@ -69,7 +68,7 @@ Hệ thống thương mại điện tử chuyên kinh doanh các sản phẩm c�
     * Nhấn `F5` hoặc nút `IIS Express` để khởi chạy.
     * Tài khoản Admin mặc định (nếu có trong Seed data) hoặc bạn có thể đăng ký tài khoản mới và set quyền trong Database.
 
-## 📸 Hình ảnh demo (Screenshots)
+## 📸 Hình ảnh 
 <img width="1864" height="889" alt="image" src="https://github.com/user-attachments/assets/9f312602-1874-4699-a899-296cfd91d68e" />
 
 
